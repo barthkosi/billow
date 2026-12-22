@@ -412,7 +412,9 @@ body.pv-open {
 }
 
 .pv {
-  position: fixed;
+  /* Cover the viewport without position:fixed so iOS 26/27 Safari can
+     resample the status bar and toolbar after a live theme switch. */
+  position: absolute;
   inset: 0;
   z-index: 3000;
   display: flex;
