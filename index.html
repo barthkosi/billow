@@ -1,0 +1,2952 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f6f6" />
+    <meta name="description" content="Billow is a 2D and 3D banner builder for composing ribbon banners and previewing them as cloth." />
+    <title>Billow</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Billow" />
+    <meta property="og:description" content="Billow is a 2D and 3D banner builder for composing ribbon banners and previewing them as cloth." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Billow" />
+    <meta name="twitter:description" content="Billow is a 2D and 3D banner builder for composing ribbon banners and previewing them as cloth." />
+    <script>
+      (() => {
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const applyTheme = (dark) => {
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", dark ? "#1d1d1d" : "#f6f6f6");
+        };
+        applyTheme(mq.matches);
+        mq.addEventListener("change", (e) => applyTheme(e.matches));
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="./components/interface/components.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Shared defs: ribbon shape, clip, and the mama head illustration -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <path id="ribbon" d="M12 6H163V425L87.5 326L12 425Z" />
+        <clipPath id="ribbon-clip"><use href="#ribbon" /></clipPath>
+
+        <!-- Head silhouette -->
+        <symbol id="head" viewBox="0 0 95 97" overflow="visible">
+          <path d="M42.5176 1.54086C41.1431 1.26387 40.0207 1.42055 38.5992 1.75966C38.3506 1.81897 38.1949 2.06531 38.2447 2.31599C38.3648 2.92042 37.8143 3.44385 37.2167 3.29347L37.0353 3.24782C36.5738 3.13168 36.0868 3.29417 35.8538 3.70912C35.4069 4.50486 35.001 5.4402 34.1253 5.57582C33.6612 5.64768 33.2827 5.60572 32.958 5.48905C31.2338 4.86953 29.6715 4.03444 28.01 4.80637L25.6988 5.25532C24.6366 5.46167 23.688 6.05333 23.0355 6.9166L21.6168 8.79344C19.66 9.11205 18.4102 9.51669 17.2 10.2146C15.8408 10.9984 14.9809 12.3975 14.5286 13.8998L12.4376 15.7039C11.9041 16.1642 11.5562 16.8027 11.4585 17.5005L11.2499 18.9914C11.0543 20.3893 9.91347 21.4635 8.50633 21.5746C7.80095 21.6303 7.17074 22.0475 6.863 22.6846C6.46762 23.5032 6.17893 24.1781 5.98654 24.7895C5.54503 26.1929 5.17598 27.6814 4.23281 28.8104L4.05908 29.0184C3.47397 29.7187 3.24403 30.6496 3.43569 31.5418C3.59238 32.2713 3.33206 33.0093 2.86729 33.593C1.98269 34.7039 2.08999 35.4452 2.50659 36.5634C1.29733 38.6372 0.885427 41.0807 1.34802 43.4363L1.8116 45.7969L1.15366 47.2042C0.485305 48.6338 0.0174545 50.1656 0.0011964 51.7437C-0.00803598 52.6398 0.0358506 53.6315 0.143796 55.0302C0.0529254 57.0675 0.304364 58.0784 0.7525 58.6515C1.39785 59.4768 2.0758 60.3661 1.71254 61.3488C1.42954 62.1144 1.57355 62.9726 2.09095 63.6039L3.54889 65.3827C4.47504 67.9196 4.85834 68.6559 5.02087 70.0081C5.06856 70.4049 5.24446 70.7781 5.54232 71.0446L5.82122 71.2942C6.55416 71.95 7.04008 72.8373 7.19789 73.8081C7.44068 75.3016 8.36984 76.5431 9.52631 77.5187C9.90684 77.8397 10.1574 78.1234 10.3578 78.4416C10.9439 79.3728 11.5968 80.2863 12.6125 80.7094C13.129 80.9245 13.5217 81.0705 13.8305 81.2024C15.1619 81.7714 15.9812 83.2006 17.3083 83.7795L18.0286 85.3506C18.5821 86.5576 19.9001 87.2175 21.198 86.9376C21.6293 86.8446 22.0775 86.9881 22.3746 87.3143L22.5787 87.5384C23.0686 88.0764 23.8721 88.1894 24.4914 87.8073L24.5584 87.7659C25.1919 87.3751 25.9828 87.3409 26.6476 87.6755L27.8015 88.2562L28.8339 89.022C29.8369 89.7659 31.1483 89.9516 32.3185 89.5154C32.3948 94.2557 32.3785 96.5026 31.832 97H62.5474V91.1592C62.5474 90.0695 62.3847 87.8546 63.3429 88.3738C64.0394 88.7512 64.3608 89.7916 65.1165 90.0295C65.8828 90.2707 66.2837 90.0746 66.7535 89.7874C67.04 89.6122 67.3852 89.5692 67.7072 89.6646C68.9023 90.0184 70.1868 89.9086 71.3045 89.3571L72.3755 88.8286C72.8638 88.5877 73.3241 88.2938 73.7481 87.9524L74.3745 87.4479C74.919 87.0095 75.5191 86.6449 76.1592 86.3638L79.0169 85.1086C79.2863 84.3629 80.3908 83.4389 81.0769 83.0416C82.836 82.0227 85.564 79.7964 86.3135 77.7638C87.5215 74.4882 88.0508 71.6783 89.7881 69.6497C90.5254 68.7888 90.8819 67.8893 90.9229 67.0217C90.9911 65.5779 91.7612 63.5062 92.7266 62.4305C92.8997 62.2376 93.0587 62.0202 93.2063 61.7749C94.1996 60.1247 93.8934 58.0486 93.2519 56.2325L93.1742 56.0124C93.1429 55.9239 93.1607 55.8255 93.2209 55.7535C93.8151 55.0432 93.8416 54.017 93.2847 53.2771L93.0545 52.9712C92.7581 52.5775 92.8709 52.0134 93.2959 51.7639L93.5941 51.5888C94.2893 51.1806 94.3858 50.2137 93.785 49.6762L93.5627 49.4773C93.3533 49.29 93.401 48.9501 93.6538 48.8276C94.3413 48.4944 94.5383 47.6071 94.0564 47.0143L93.7492 46.6362C93.7492 46.2631 94.423 46.2969 94.2356 45.4471C93.9807 44.2908 92.7443 43.2936 92.1508 43.2787L92.92 43.0722C93.5486 42.9035 93.8063 42.1519 93.4135 41.6329C93.2363 41.3989 93.2089 41.0841 93.3428 40.8229L93.5785 40.3632C93.9918 39.5572 94.0022 38.6005 93.5864 37.7959C92.7067 36.0937 92.0379 34.9981 91.167 33.886C90.7877 33.4016 90.1982 33.136 89.583 33.136H89.5098C88.963 33.136 88.604 32.5646 88.8413 32.072L89.1873 31.3536C89.9861 29.6953 89.3767 27.8141 88.3668 26.2752C88.1414 25.9318 87.9518 25.5695 87.7904 25.1723C87.2106 23.7454 86.0044 22.5736 84.4643 22.5736C84.3787 22.5736 84.3148 22.4949 84.3324 22.4112L84.3625 22.2679C84.773 20.3147 83.7888 18.3351 81.9837 17.4834L80.7584 16.9053C80.6673 16.8623 80.5988 16.7825 80.57 16.686L80.0506 14.943C79.8741 14.351 79.5465 13.8151 79.1 13.3882L77.6655 12.0164C77.2501 11.6192 78.0729 11.1847 77.6271 10.822C77.2647 10.5273 76.7808 9.88825 76.5097 9.30869C76.3294 8.92315 76.0656 8.5459 75.6786 8.36878C75.5909 8.32862 75.5093 8.29106 75.4334 8.25583C74.6693 7.90124 73.6532 7.91973 73.0406 8.49783C72.67 8.54447 71.4423 8.20592 71.1643 8.094C70.2905 7.74216 70.5472 6.27198 69.7999 5.69836C69.0707 5.13855 68.3772 4.83039 67.5455 4.55058C66.9285 4.34299 66.2537 4.40989 65.6722 4.70256C65.2949 4.89243 64.8413 4.83548 64.5313 4.54858C63.9817 4.03984 63.5108 3.60866 62.8253 3.47726C62.2188 3.32711 61.7652 3.30088 61.2191 3.37837C60.6969 3.45247 60.2222 3.02428 60.316 2.50525C60.3641 2.23881 60.2747 1.96607 60.0781 1.77986L59.9082 1.61883C59.4637 1.19774 58.8653 0.978469 58.254 1.01269L58.052 1.02399C57.9916 1.02737 57.9311 1.02158 57.8725 1.00683L57.848 1.00068C56.8498 0.749483 55.7932 0.891644 54.8969 1.39774L54.4811 1.63252C53.8428 1.99294 53.0733 1.94632 52.4384 1.57996C51.9996 1.32678 51.5475 1.12893 51.0541 1.08896C50.5268 1.04625 49.7764 1.0514 49.3525 0.734955C48.9404 0.427366 48.6674 0.12985 48.1582 0.0588134C47.8747 0.0192724 47.6173 -0.0043834 47.3259 0.000678139C46.9155 0.00780578 46.528 0.173283 46.1925 0.409672L45.6278 0.807582C45.4312 0.946125 45.1787 0.978223 44.9536 0.893279C44.4912 0.71872 43.9701 0.814973 43.6005 1.14321L43.4061 1.31591C43.1651 1.52992 42.8335 1.60451 42.5176 1.54086Z" />
+        </symbol>
+
+        <!-- Colours are driven by CSS vars on the <use>: --hair --skin --body --line --lips --hoop -->
+        <symbol id="mama" viewBox="0 0 120 150" overflow="visible">
+          <path d="M8 150C10 125 30 110 60 110C90 110 110 125 112 150Z" fill="var(--body)" />
+          <g fill="var(--hair)">
+            <circle cx="60" cy="52" r="42" />
+            <circle cx="100" cy="52" r="14" /><circle cx="94.6" cy="72" r="14" /><circle cx="80" cy="86.6" r="13" />
+            <circle cx="40" cy="86.6" r="13" /><circle cx="25.4" cy="72" r="14" /><circle cx="20" cy="52" r="14" />
+            <circle cx="25.4" cy="32" r="14" /><circle cx="40" cy="17.4" r="14" /><circle cx="60" cy="12" r="14" />
+            <circle cx="80" cy="17.4" r="14" /><circle cx="94.6" cy="32" r="14" />
+          </g>
+          <path d="M50 86V111Q60 119 70 111V86Z" fill="var(--skin)" />
+          <ellipse cx="60" cy="70" rx="19" ry="24" fill="var(--skin)" />
+          <path d="M40.5 64Q42 44 60 43Q78 44 79.5 64Q71 53 60 54Q49 53 40.5 64Z" fill="var(--hair)" />
+          <g fill="none" stroke="var(--line)" stroke-linecap="round">
+            <path d="M47.5 65.5Q52 63 56 65" stroke-width="1.6" />
+            <path d="M64 65Q68 63 72.5 65.5" stroke-width="1.6" />
+            <path d="M60 72Q58 79 61.5 80.5" stroke-width="1.1" />
+          </g>
+          <ellipse cx="52" cy="70.5" rx="3.4" ry="1.7" fill="var(--line)" />
+          <ellipse cx="68" cy="70.5" rx="3.4" ry="1.7" fill="var(--line)" />
+          <path d="M53.5 85.5Q60 82 66.5 85.5Q60 91 53.5 85.5Z" fill="var(--lips)" />
+          <g fill="none" stroke="var(--hoop)" stroke-width="2.4">
+            <circle cx="40" cy="84" r="6.5" /><circle cx="80" cy="84" r="6.5" />
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- Source banners (Manrope used for all text) -->
+    <div id="mc-sources" class="mc-sources" aria-hidden="true">
+      <svg data-banner="01 Mama Peak" viewBox="0 0 175 441">
+        <defs>
+          <pattern id="b1-check" x="9.5" y="0" width="22" height="22" patternUnits="userSpaceOnUse">
+            <rect width="22" height="22" fill="var(--cream)" />
+            <rect width="11" height="11" fill="#e4dba8" />
+            <rect x="11" y="11" width="11" height="11" fill="#e4dba8" />
+          </pattern>
+        </defs>
+        <use data-piece="Background · green" data-pid="gbg" href="#ribbon" fill="var(--green)" />
+        <g clip-path="url(#ribbon-clip)">
+          <rect data-piece="Checkered window" data-pid="chw" x="22" y="16" width="131" height="222" rx="7" fill="url(#b1-check)" />
+          <text data-piece="Year 20 / 19" data-pid="yr" x="36" y="42" font-family="Manrope" font-weight="700" font-size="19" fill="var(--green)" text-anchor="middle">20</text>
+          <text data-piece="Year 20 / 19" data-pid="yr" x="139" y="42" font-family="Manrope" font-weight="700" font-size="19" fill="var(--green)" text-anchor="middle">19</text>
+          <use data-piece="Head silhouette" data-pid="hd" href="#head" x="18.5" y="98" width="138" height="141" fill="var(--green)" />
+          <rect data-piece="Green base block" data-pid="gbb" x="0" y="238" width="175" height="210" fill="var(--green)" />
+          <use data-piece="Maroon edge · thin" data-pid="met" href="#ribbon" fill="none" stroke="var(--maroon)" stroke-width="4" />
+          <text data-piece="New York POP-UP" data-pid="nyp" x="87.5" y="268" font-family="Manrope" font-weight="600" font-size="21" fill="var(--cream)" text-anchor="middle">New York</text>
+          <text data-piece="New York POP-UP" data-pid="nyp" x="87.5" y="298" font-family="Manrope" font-weight="800" font-size="27" fill="var(--yellow)" text-anchor="middle" textLength="112" lengthAdjust="spacingAndGlyphs">POP-UP</text>
+        </g>
+      </svg>
+
+      <svg data-banner="02 Sunburst Arch" viewBox="0 0 175 441">
+        <defs>
+          <clipPath id="b2-arch"><path d="M30 300V90A57.5 57.5 0 0 1 145 90V300Z" /></clipPath>
+        </defs>
+        <use data-piece="Background · maroon" data-pid="mbg" href="#ribbon" fill="var(--maroon)" />
+        <g clip-path="url(#ribbon-clip)">
+          <path data-piece="Sunburst arch" data-pid="sun" d="M24 306V90A63.5 63.5 0 0 1 151 90V306Z" fill="none" stroke="var(--yellow)" stroke-width="1.2" />
+          <path data-piece="Sunburst arch" data-pid="sun" d="M30 300V90A57.5 57.5 0 0 1 145 90V300Z" fill="var(--yellow)" />
+          <g data-piece="Sunburst arch" data-pid="sun" clip-path="url(#b2-arch)" stroke="var(--green)" stroke-width="1.4" opacity=".45">
+            <g id="b2-rays">
+              <line x1="87.5" y1="300" x2="87.5" y2="0" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(8 87.5 300)" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(-8 87.5 300)" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(16 87.5 300)" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(-16 87.5 300)" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(24 87.5 300)" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(-24 87.5 300)" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(32 87.5 300)" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(-32 87.5 300)" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(42 87.5 300)" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(-42 87.5 300)" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(54 87.5 300)" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(-54 87.5 300)" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(68 87.5 300)" />
+              <line x1="87.5" y1="300" x2="87.5" y2="0" transform="rotate(-68 87.5 300)" />
+            </g>
+          </g>
+          <path data-piece="Sunburst arch" data-pid="sun" d="M30 300V90A57.5 57.5 0 0 1 145 90V300Z" fill="none" stroke="var(--green)" stroke-width="3" />
+          <text data-piece="EST. 2019 small" data-pid="ess" x="87.5" y="66" font-family="Manrope" font-weight="800" font-size="8" letter-spacing="2" fill="var(--green)" text-anchor="middle">EST. 2019</text>
+          <rect data-piece="Name pill" data-pid="pil" x="38" y="146" width="99" height="78" rx="39" fill="var(--maroon)" />
+          <rect data-piece="Name pill" data-pid="pil" x="42" y="150" width="91" height="70" rx="35" fill="none" stroke="var(--yellow)" stroke-width="1" />
+          <text data-piece="Name pill" data-pid="pil" x="87.5" y="181" font-family="Manrope" font-weight="600" font-size="18" fill="var(--cream)" text-anchor="middle">New York</text>
+          <text data-piece="Name pill" data-pid="pil" x="87.5" y="205" font-family="Manrope" font-weight="800" font-size="20" fill="var(--yellow)" text-anchor="middle">Pop-Up</text>
+          <rect data-piece="Meji · Meji tag" data-pid="tag" x="56" y="278" width="63" height="11" rx="5.5" fill="var(--yellow)" />
+          <text data-piece="Meji · Meji tag" data-pid="tag" x="87.5" y="286" font-family="Manrope" font-weight="800" font-size="7" letter-spacing="2.5" fill="var(--green)" text-anchor="middle">MEJI · MEJI</text>
+          <g data-piece="Diamonds" data-pid="dia" fill="var(--yellow)">
+            <path d="M87.5 108l4 6-4 6-4-6z" />
+            <path d="M87.5 252l4 6-4 6-4-6z" />
+          </g>
+          <use data-piece="Yellow frame" data-pid="yfr" href="#ribbon" fill="none" stroke="var(--yellow)" stroke-width="7" />
+          <use data-piece="Yellow frame" data-pid="yfr" href="#ribbon" fill="none" stroke="var(--green)" stroke-width="2.5" />
+        </g>
+      </svg>
+
+      <svg data-banner="04 Headliner" viewBox="0 0 175 441">
+        <defs>
+          <path id="b4-plaque" d="M24 300V112H32V98H50A37.5 37.5 0 0 1 125 98H143V112H151V300Z" />
+          <path id="b4-arc" d="M66.5 100A21 21 0 0 1 108.5 100" />
+        </defs>
+        <use data-piece="Background · cream" data-pid="cbg" href="#ribbon" fill="var(--cream)" />
+        <g clip-path="url(#ribbon-clip)">
+          <use data-piece="Plaque" data-pid="plq" href="#b4-plaque" fill="var(--yellow)" stroke="var(--green)" stroke-width="11" stroke-linejoin="round" />
+          <use data-piece="Plaque" data-pid="plq" href="#b4-plaque" fill="none" stroke="var(--cream)" stroke-width="6" stroke-linejoin="round" />
+          <use data-piece="Plaque" data-pid="plq" href="#b4-plaque" fill="none" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" />
+          <text data-piece="MEJI-MEJI presents" data-pid="prs" font-family="Manrope" font-weight="800" font-size="9" letter-spacing=".3" fill="var(--green)">
+            <textPath href="#b4-arc" startOffset="50%" text-anchor="middle">MEJI-MEJI</textPath>
+          </text>
+          <text data-piece="MEJI-MEJI presents" data-pid="prs" x="87.5" y="108" font-family="Manrope" font-weight="800" font-size="6" letter-spacing="1" fill="var(--maroon)" text-anchor="middle">PRESENTS</text>
+          <g data-piece="Ornaments" data-pid="orn" fill="var(--green)">
+            <path d="M34 128c0-9 8-14 16-11 6 2 8 8 5 12-2-4-6-6-10-4-4 2-4 7 0 9-6 1-11-1-11-6z" />
+            <path d="M141 128c0-9-8-14-16-11-6 2-8 8-5 12 2-4 6-6 10-4 4 2 4 7 0 9 6 1 11-1 11-6z" />
+            <path d="M60 124c6-8 14-6 18 0-5-2-9 0-11 4-2-3-5-4-7-4z" />
+            <path d="M115 124c-6-8-14-6-18 0 5-2 9 0 11 4 2-3 5-4 7-4z" />
+          </g>
+          <g data-piece="Ornaments" data-pid="orn" fill="var(--cream)">
+            <circle cx="85" cy="122" r="2.6" /><circle cx="90" cy="122" r="2.6" />
+            <circle cx="85" cy="127" r="2.6" /><circle cx="90" cy="127" r="2.6" />
+          </g>
+          <rect data-piece="POP UP! block" data-pid="pub" x="30" y="138" width="115" height="112" fill="var(--maroon)" />
+          <text data-piece="POP UP! block" data-pid="pub" x="34" y="186" font-family="Manrope" font-weight="800" font-size="44" fill="var(--cream)" textLength="78" lengthAdjust="spacingAndGlyphs">POP</text>
+          <text data-piece="POP UP! block" data-pid="pub" x="127" y="160" font-family="Manrope" font-weight="800" font-size="7.5" letter-spacing=".5" fill="var(--yellow)" text-anchor="middle">NEW</text>
+          <text data-piece="POP UP! block" data-pid="pub" x="127" y="185" font-family="Manrope" font-weight="800" font-size="22" fill="var(--yellow)" text-anchor="middle" textLength="24" lengthAdjust="spacingAndGlyphs">NY</text>
+          <text data-piece="POP UP! block" data-pid="pub" x="34" y="243" font-family="Manrope" font-weight="800" font-size="58" fill="var(--cream)" textLength="78" lengthAdjust="spacingAndGlyphs">UP</text>
+          <text data-piece="POP UP! block" data-pid="pub" x="125" y="243" font-family="Manrope" font-weight="800" font-size="58" fill="var(--yellow)" text-anchor="middle">!</text>
+          <rect data-piece="EST pill" data-pid="esp" x="32" y="262" width="111" height="20" rx="10" fill="var(--green)" />
+          <g data-piece="EST pill" data-pid="esp">
+            <circle cx="43" cy="272" r="6" fill="var(--cream)" /><circle cx="43" cy="272" r="2.6" fill="var(--maroon)" />
+            <circle cx="132" cy="272" r="6" fill="var(--cream)" /><circle cx="132" cy="272" r="2.6" fill="var(--maroon)" />
+          </g>
+          <text data-piece="EST pill" data-pid="esp" x="87.5" y="275" font-family="Manrope" font-weight="800" font-size="7.5" letter-spacing="1.5" fill="var(--cream)" text-anchor="middle">EST · 2019</text>
+          <use data-piece="Maroon edge" data-pid="me" href="#ribbon" fill="none" stroke="var(--maroon)" stroke-width="6" />
+        </g>
+      </svg>
+
+      <svg data-banner="05 Medallion" viewBox="0 0 175 441">
+        <defs>
+          <pattern id="b5-stripes" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <rect width="18" height="18" fill="var(--yellow)" />
+            <rect width="8" height="18" fill="var(--green)" />
+          </pattern>
+          <linearGradient id="b5-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--yellow)" />
+            <stop offset=".55" stop-color="#e2892f" />
+            <stop offset="1" stop-color="var(--maroon)" />
+          </linearGradient>
+          <clipPath id="b5-capsule"><rect x="30" y="34" width="115" height="262" rx="57.5" /></clipPath>
+          <path id="b5-arc" d="M47.5 96A40 40 0 0 1 127.5 96" />
+        </defs>
+        <use data-piece="Striped background" data-pid="sbg" href="#ribbon" fill="url(#b5-stripes)" />
+        <g clip-path="url(#ribbon-clip)">
+          <rect data-piece="Capsule medallion" data-pid="cap" x="26" y="30" width="123" height="270" rx="61.5" fill="var(--cream)" stroke="var(--maroon)" stroke-width="2.5" />
+          <rect data-piece="Capsule medallion" data-pid="cap" x="30" y="34" width="115" height="262" rx="57.5" fill="none" stroke="var(--maroon)" stroke-width=".8" />
+          <text data-piece="MEJI-MEJI arc" data-pid="arc" font-family="Manrope" font-weight="700" font-size="14" letter-spacing="1" fill="var(--maroon)">
+            <textPath href="#b5-arc" startOffset="50%" text-anchor="middle">·MEJI-MEJI·</textPath>
+          </text>
+          <circle data-piece="NY emblem" data-pid="nye" cx="87.5" cy="104" r="10" fill="none" stroke="var(--maroon)" stroke-width="1" />
+          <text data-piece="NY emblem" data-pid="nye" x="87.5" y="108" font-family="Manrope" font-weight="800" font-size="10" fill="var(--maroon)" text-anchor="middle">NY</text>
+          <text data-piece="NY emblem" data-pid="nye" x="87.5" y="124" font-family="Manrope" font-weight="800" font-size="5.5" letter-spacing="1" fill="var(--maroon)" text-anchor="middle">SPECIAL EVENT</text>
+          <text data-piece="New York POP-UP gradient" data-pid="nyg" x="87.5" y="146" font-family="Manrope" font-weight="700" font-size="15" fill="var(--green)" text-anchor="middle">New York</text>
+          <text data-piece="New York POP-UP gradient" data-pid="nyg" x="89" y="182" font-family="Manrope" font-weight="800" font-size="36" fill="none" stroke="var(--maroon)" stroke-width=".8" text-anchor="middle" textLength="106" lengthAdjust="spacingAndGlyphs">POP-UP</text>
+          <text data-piece="New York POP-UP gradient" data-pid="nyg" x="87.5" y="180" font-family="Manrope" font-weight="800" font-size="36" fill="url(#b5-grad)" stroke="var(--maroon)" stroke-width=".5" text-anchor="middle" textLength="106" lengthAdjust="spacingAndGlyphs">POP-UP</text>
+          <g data-piece="Mama head" data-pid="mh" clip-path="url(#b5-capsule)">
+            <use href="#mama" x="49.5" y="190" width="76" height="95"
+              style="--hair: var(--green); --body: var(--maroon); --skin: #d9853b; --line: var(--green); --lips: var(--maroon); --hoop: var(--yellow)" />
+          </g>
+          <text data-piece="EST. 2019" data-pid="est" x="87.5" y="293" font-family="Manrope" font-weight="700" font-size="8" letter-spacing=".5" fill="var(--maroon)" text-anchor="middle">EST. 2019</text>
+          <use data-piece="Maroon edge" data-pid="me5" href="#ribbon" fill="none" stroke="var(--maroon)" stroke-width="6" />
+        </g>
+      </svg>
+
+      <svg data-banner="06 Grand Label" viewBox="0 0 175 441">
+        <defs>
+          <pattern id="b6-check" width="22" height="22" patternUnits="userSpaceOnUse">
+            <rect width="22" height="22" fill="var(--maroon)" />
+            <rect width="11" height="11" fill="var(--green)" />
+            <rect x="11" y="11" width="11" height="11" fill="var(--green)" />
+          </pattern>
+          <pattern id="b6-tri" width="8" height="8" patternUnits="userSpaceOnUse">
+            <rect width="8" height="8" fill="var(--yellow)" />
+            <path d="M0 8L4 0L8 8Z" fill="var(--green)" />
+          </pattern>
+          <pattern id="b6-dots" width="5" height="5" patternUnits="userSpaceOnUse">
+            <circle cx="2.5" cy="2.5" r="1.3" fill="var(--maroon)" />
+          </pattern>
+          <radialGradient id="b6-fade">
+            <stop offset="0" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+          </radialGradient>
+          <mask id="b6-mask"><circle cx="87.5" cy="200" r="48" fill="url(#b6-fade)" /></mask>
+          <clipPath id="b6-inner"><ellipse cx="87.5" cy="168" rx="44" ry="108" /></clipPath>
+          <path id="b6-top" d="M41.5 168A46 112 0 0 1 133.5 168" />
+          <path id="b6-bottom" d="M34.5 168A53 120 0 0 0 140.5 168" />
+        </defs>
+        <use data-piece="Checker background" data-pid="kbg" href="#ribbon" fill="url(#b6-check)" />
+        <g clip-path="url(#ribbon-clip)">
+          <ellipse data-piece="Oval label" data-pid="ov" cx="87.5" cy="168" rx="62" ry="131" fill="none" stroke="var(--cream)" stroke-width="7" stroke-dasharray="0 6.5" stroke-linecap="round" />
+          <ellipse data-piece="Oval label" data-pid="ov" cx="87.5" cy="168" rx="61" ry="130" fill="var(--cream)" />
+          <ellipse data-piece="Oval label" data-pid="ov" cx="87.5" cy="168" rx="56" ry="124" fill="var(--yellow)" stroke="var(--maroon)" stroke-width="1" />
+          <ellipse data-piece="Oval label" data-pid="ov" cx="87.5" cy="168" rx="44" ry="108" fill="var(--cream)" stroke="var(--maroon)" stroke-width="1" />
+          <text data-piece="Curved type" data-pid="ct" font-family="Manrope" font-weight="800" font-size="9.5" letter-spacing="2.5" fill="var(--maroon)">
+            <textPath href="#b6-top" startOffset="50%" text-anchor="middle">NEW YORK POP-UP</textPath>
+          </text>
+          <text data-piece="Curved type" data-pid="ct" font-family="Manrope" font-weight="800" font-size="9" letter-spacing="1.5" fill="var(--green)">
+            <textPath href="#b6-bottom" startOffset="50%" text-anchor="middle">EST · 2019</textPath>
+          </text>
+          <g data-piece="Mama head + halftone" data-pid="mhh" clip-path="url(#b6-inner)">
+            <rect x="30" y="140" width="115" height="140" fill="url(#b6-dots)" mask="url(#b6-mask)" opacity=".7" />
+            <use href="#mama" x="45.5" y="172" width="84" height="105"
+              style="--hair: var(--green); --body: var(--maroon); --skin: #d9853b; --line: var(--green); --lips: var(--maroon); --hoop: var(--yellow)" />
+          </g>
+          <text data-piece="MEJI-MEJI band" data-pid="bnd" x="87.5" y="102" font-family="Manrope" font-weight="800" font-size="5.5" letter-spacing="1.5" fill="var(--green)" text-anchor="middle">SPECIAL EVENT</text>
+          <path data-piece="MEJI-MEJI band" data-pid="bnd" d="M40 112H135L130 123L135 134H40L45 123Z" fill="var(--maroon)" />
+          <text data-piece="MEJI-MEJI band" data-pid="bnd" x="87.5" y="127.5" font-family="Manrope" font-weight="800" font-size="11.5" letter-spacing=".5" fill="var(--cream)" text-anchor="middle">MEJI-MEJI</text>
+          <use data-piece="Triangle border" data-pid="tri" href="#ribbon" fill="none" stroke="url(#b6-tri)" stroke-width="16" />
+          <use data-piece="Triangle border" data-pid="tri" href="#ribbon" fill="none" stroke="var(--green)" stroke-width="2.5" />
+        </g>
+      </svg>
+
+      <svg data-banner="07 Grand Label II" viewBox="0 0 175 441">
+        <defs>
+          <pattern id="b7-harl" width="25" height="40" patternUnits="userSpaceOnUse">
+            <rect width="25" height="40" fill="var(--maroon)" />
+            <path d="M12.5 0L25 20L12.5 40L0 20Z" fill="var(--green)" />
+          </pattern>
+          <pattern id="b7-dots" width="5" height="5" patternUnits="userSpaceOnUse">
+            <circle cx="2.5" cy="2.5" r="1.3" fill="var(--maroon)" />
+          </pattern>
+          <radialGradient id="b7-fade">
+            <stop offset="0" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+          </radialGradient>
+          <mask id="b7-mask"><circle cx="87.5" cy="200" r="48" fill="url(#b7-fade)" /></mask>
+          <clipPath id="b7-inner"><ellipse cx="87.5" cy="168" rx="44" ry="108" /></clipPath>
+          <linearGradient id="b7-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset=".15" stop-color="var(--cream)" />
+            <stop offset=".5" stop-color="var(--yellow)" />
+            <stop offset="1" stop-color="#e2892f" />
+          </linearGradient>
+          <path id="b7-top" d="M41.5 168A46 112 0 0 1 133.5 168" />
+          <path id="b7-bottom" d="M34.5 168A53 120 0 0 0 140.5 168" />
+        </defs>
+        <use data-piece="Harlequin background" data-pid="hbg" href="#ribbon" fill="url(#b7-harl)" />
+        <g clip-path="url(#ribbon-clip)">
+          <ellipse data-piece="Oval label" data-pid="ov2" cx="87.5" cy="168" rx="62" ry="131" fill="none" stroke="var(--cream)" stroke-width="7" stroke-dasharray="0 6.5" stroke-linecap="round" />
+          <ellipse data-piece="Oval label" data-pid="ov2" cx="87.5" cy="168" rx="61" ry="130" fill="var(--cream)" />
+          <ellipse data-piece="Oval label" data-pid="ov2" cx="87.5" cy="168" rx="56" ry="124" fill="var(--yellow)" stroke="var(--maroon)" stroke-width="1" />
+          <ellipse data-piece="Oval label" data-pid="ov2" cx="87.5" cy="168" rx="44" ry="108" fill="var(--cream)" stroke="var(--maroon)" stroke-width="1" />
+          <text data-piece="Curved type" data-pid="ct2" font-family="Manrope" font-weight="800" font-size="9.5" letter-spacing="2.5" fill="var(--maroon)">
+            <textPath href="#b7-top" startOffset="50%" text-anchor="middle">NEW YORK POP-UP</textPath>
+          </text>
+          <text data-piece="Curved type" data-pid="ct2" font-family="Manrope" font-weight="800" font-size="9" letter-spacing="1.5" fill="var(--green)">
+            <textPath href="#b7-bottom" startOffset="50%" text-anchor="middle">EST · 2019</textPath>
+          </text>
+          <g data-piece="Mama head + halftone" data-pid="mh2" clip-path="url(#b7-inner)">
+            <rect x="30" y="140" width="115" height="140" fill="url(#b7-dots)" mask="url(#b7-mask)" opacity=".7" />
+            <use href="#mama" x="45.5" y="172" width="84" height="105"
+              style="--hair: var(--green); --body: var(--maroon); --skin: #d9853b; --line: var(--green); --lips: var(--maroon); --hoop: var(--yellow)" />
+          </g>
+          <text data-piece="MEJI-MEJI band gradient" data-pid="bng" x="87.5" y="102" font-family="Manrope" font-weight="800" font-size="5.5" letter-spacing="1.5" fill="var(--green)" text-anchor="middle">SPECIAL EVENT</text>
+          <path data-piece="MEJI-MEJI band gradient" data-pid="bng" d="M40 112H135L130 123L135 134H40L45 123Z" fill="var(--maroon)" />
+          <text data-piece="MEJI-MEJI band gradient" data-pid="bng" x="88.3" y="128.6" font-family="Manrope" font-weight="800" font-size="12.5" fill="none" stroke="var(--yellow)" stroke-width=".5" text-anchor="middle" textLength="70" lengthAdjust="spacingAndGlyphs">MEJI-MEJI</text>
+          <text data-piece="MEJI-MEJI band gradient" data-pid="bng" x="87.5" y="127.8" font-family="Manrope" font-weight="800" font-size="12.5" fill="url(#b7-grad)" text-anchor="middle" textLength="70" lengthAdjust="spacingAndGlyphs">MEJI-MEJI</text>
+          <use data-piece="Checker border" data-pid="kbd" href="#ribbon" fill="none" stroke="var(--green)" stroke-width="16" />
+          <use data-piece="Checker border" data-pid="kbd" href="#ribbon" fill="none" stroke="var(--yellow)" stroke-width="16" stroke-dasharray="8 8" />
+          <use data-piece="Checker border" data-pid="kbd" href="#ribbon" fill="none" stroke="var(--green)" stroke-width="2.5" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Icon Factory Layout Shell -->
+    <div class="app-shell" id="merge">
+      <h1 class="sr-only" id="merge-title">Billow</h1>
+
+      <!-- Stage Canvas + Floating StageToolbar -->
+      <main class="stage-area" aria-label="Banner artboard stage">
+        <div class="stage-card mc-canvas">
+          <svg id="mc-svg" viewBox="-24 -16 223 473" tabindex="0" role="application" aria-label="Banner builder artboard">
+            <use href="#ribbon" class="mc-artboard" />
+            <g id="mc-grid"></g>
+            <g id="mc-content"></g>
+            <use href="#ribbon" class="mc-artboard-edge" />
+            <g id="mc-guides"></g>
+            <g id="mc-sel"></g>
+          </svg>
+          <p id="mc-empty" class="mc-empty">Click or drag a piece from Pieces to start</p>
+        </div>
+
+        <div class="stage-toolbar-wrap" id="stage-toolbar-wrap">
+          <div class="export-popover" id="export-popover" hidden>
+            <button type="button" class="popover-item" id="mc-download-menu">
+              <span class="popover-item-left">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2.1875V8.96875M9.40625 6.5625L7 8.96875L4.59375 6.5625M2.625 11.375H11.375" stroke="currentColor" stroke-width="1.18125" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Download SVG
+              </span>
+              <span class="popover-meta">Vector</span>
+            </button>
+            <button type="button" class="popover-item" id="mc-copy-link">
+              <span class="popover-item-left">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M6.125 4.59375H10.0625C10.9082 4.59375 11.5938 5.27931 11.5938 6.125V10.0625C11.5938 10.9082 10.9082 11.5938 10.0625 11.5938H6.125C5.27931 11.5938 4.59375 10.9082 4.59375 10.0625V6.125C4.59375 5.27931 5.27931 4.59375 6.125 4.59375Z" stroke="currentColor" stroke-width="1.18125"/><path d="M9.1875 4.59375V3.28125C9.1875 2.6775 8.6975 2.1875 8.09375 2.1875H3.28125C2.6775 2.1875 2.1875 2.6775 2.1875 3.28125V8.09375C2.1875 8.6975 2.6775 9.1875 3.28125 9.1875H4.59375" stroke="currentColor" stroke-width="1.18125"/></svg>
+                Copy Share Link
+              </span>
+              <span class="popover-meta" id="mc-saved">URL</span>
+            </button>
+            <button type="button" class="popover-item is-danger" id="mc-clear">
+              <span class="popover-item-left">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.75 3.75L10.25 10.25M10.25 3.75L3.75 10.25" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
+                Clear Canvas
+              </span>
+            </button>
+          </div>
+
+          <div class="stage-toolbar" role="toolbar" aria-label="Stage actions">
+            <button type="button" class="if-btn if-btn-plain if-btn-sm" id="tb-grid" aria-label="Toggle grid" title="Toggle grid">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.1875 4.8125H4.8125M4.8125 4.8125H9.1875M4.8125 4.8125V2.1875M4.8125 4.8125V9.1875M9.1875 4.8125H11.8125M9.1875 4.8125V2.1875M9.1875 4.8125V9.1875M4.8125 9.1875H2.1875M4.8125 9.1875H9.1875M4.8125 9.1875V11.8125M9.1875 9.1875H11.8125M9.1875 9.1875V11.8125" stroke="currentColor" stroke-width="1.18125" stroke-linecap="round"/></svg>
+            </button>
+
+            <span class="toolbar-divider" aria-hidden="true"></span>
+
+            <button type="button" class="if-btn if-btn-plain if-btn-sm" id="mc-undo" aria-label="Undo" title="Undo (Ctrl/⌘ Z)">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 6.5h7a3.5 3.5 0 0 1 0 7H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="if-btn if-btn-plain if-btn-sm" id="mc-redo" aria-label="Redo" title="Redo (Ctrl/⌘ Shift Z)">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m10.5 3.5 3 3-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 6.5h-7a3.5 3.5 0 0 0 0 7H9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+
+            <span class="toolbar-divider" aria-hidden="true"></span>
+
+            <button type="button" class="if-btn if-btn-plain if-btn-sm" id="mc-preview" title="Preview in 3D cloth simulation">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 2.5h11M4 2.5v8.2l4-2.7 4 2.7V2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>3D</span>
+            </button>
+
+            <div class="if-btn-double">
+              <button type="button" id="mc-download" title="Download flattened SVG">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2.1875V8.96875M9.40625 6.5625L7 8.96875L4.59375 6.5625M2.625 11.375H11.375" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span id="mc-download-label">Export</span>
+              </button>
+              <button type="button" class="if-btn-double-caret" id="mc-export-toggle" aria-label="Export options" aria-expanded="false">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.50024 5.4834L7.00024 8.9834L10.5002 5.4834" stroke="currentColor" stroke-width="1.45833" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Icon Factory Right Sidebar -->
+      <aside class="sidebar" aria-label="Banner editor sidebar">
+        <div class="panel-tabs" role="tablist" aria-label="Editor sections">
+          <button type="button" class="panel-tab" role="tab" data-tab="pieces" aria-selected="true">Pieces</button>
+          <button type="button" class="panel-tab" role="tab" data-tab="controls" aria-selected="false">Controls</button>
+          <button type="button" class="panel-tab" role="tab" data-tab="layers" aria-selected="false">
+            Layers <span class="panel-tab-count" id="mc-tab-count"></span>
+          </button>
+          <div class="panel-tab-indicator" id="panel-tab-indicator" aria-hidden="true"></div>
+        </div>
+
+        <div class="sidebar-body">
+          <!-- TAB 1: Pieces -->
+          <div class="tab-pane" id="pane-pieces" role="tabpanel">
+            <section class="if-section">
+              <div class="if-grid-2">
+                <button type="button" class="if-btn if-btn-secondary if-btn-full" id="btn-add-text">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.375H11.75M7.375 3V11.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Add Text
+                </button>
+                <button type="button" class="if-btn if-btn-secondary if-btn-full" id="btn-import-svg">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 9.5V2.75M4.5 5.25L7 2.75L9.5 5.25M2.625 11.375H11.375" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Import SVG
+                </button>
+              </div>
+            </section>
+
+            <!-- Typography (appears in Pieces when a text piece is added or selected) -->
+            <section class="if-section" id="mc-text" hidden>
+              <button type="button" class="if-section-head" aria-expanded="true">
+                <div class="if-section-title-wrap">
+                  <p class="if-section-title">Typography</p>
+                  <span class="if-section-badge">Manrope</span>
+                </div>
+                <div class="if-section-chevron">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.71875 8.53125L7 5.25L10.2812 8.53125" stroke="currentColor" stroke-width="1.225" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </button>
+              <div class="if-section-collapse">
+                <div class="if-section-inner">
+                  <div class="if-section-stack" id="mc-text-stack">
+                    <div class="if-text-input-wrap">
+                      <input id="mc-tx-text" class="if-text-input" type="text" maxlength="60" autocomplete="off" placeholder="Enter banner text…" aria-label="Text content" />
+                    </div>
+                    <div class="if-grid-1" id="mc-tx-weight-slot"></div>
+                    <div class="if-grid-2" id="mc-tx-metrics-slot"></div>
+                    <div class="if-grid-1" id="mc-tx-curve-slot"></div>
+                    <div class="if-grid-1" id="mc-tx-color-slot"></div>
+                    <div class="if-swatches-row" role="group" aria-label="Quick colour swatches">
+                      <button type="button" class="mc-swatch" data-color="#f4edd6" style="--sw:#f4edd6" aria-label="Cream"></button>
+                      <button type="button" class="mc-swatch" data-color="#dcd70c" style="--sw:#dcd70c" aria-label="Yellow"></button>
+                      <button type="button" class="mc-swatch" data-color="#6b202c" style="--sw:#6b202c" aria-label="Maroon"></button>
+                      <button type="button" class="mc-swatch" data-color="#324038" style="--sw:#324038" aria-label="Green"></button>
+                      <button type="button" class="mc-swatch" data-color="#e2892f" style="--sw:#e2892f" aria-label="Orange"></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div id="mc-library" style="width:100%"></div>
+          </div>
+
+          <!-- TAB 2: Controls -->
+          <div class="tab-pane" id="pane-controls" role="tabpanel" hidden>
+            <!-- Selected Piece Transform -->
+            <section class="if-section" id="sec-empty-selection">
+              <p class="if-empty-note">Select a piece on the artboard to edit its transform.</p>
+            </section>
+
+            <section class="if-section" id="mc-inspector" hidden>
+              <button type="button" class="if-section-head" aria-expanded="true">
+                <div class="if-section-title-wrap">
+                  <p class="if-section-title">Transform</p>
+                  <span class="if-section-badge" id="mc-in-name"></span>
+                </div>
+                <div class="if-section-chevron">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.71875 8.53125L7 5.25L10.2812 8.53125" stroke="currentColor" stroke-width="1.225" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </button>
+              <div class="if-section-collapse">
+                <div class="if-section-inner">
+                  <div class="if-section-stack">
+                    <div class="if-grid-2" id="mc-transform-grid"></div>
+                    <div class="if-grid-2">
+                      <button type="button" class="if-btn if-btn-secondary if-btn-full" id="mc-in-ch">Center H</button>
+                      <button type="button" class="if-btn if-btn-secondary if-btn-full" id="mc-in-cv">Center V</button>
+                    </div>
+                    <div class="if-grid-3">
+                      <button type="button" class="if-btn if-btn-secondary if-btn-full" id="mc-in-reset">Reset</button>
+                      <button type="button" class="if-btn if-btn-secondary if-btn-full" id="mc-in-dup">Clone</button>
+                      <button type="button" class="if-btn if-btn-danger if-btn-full" id="mc-in-del">Remove</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Canvas Options -->
+            <section class="if-section" id="sec-canvas-opts">
+              <button type="button" class="if-section-head" aria-expanded="true">
+                <div class="if-section-title-wrap">
+                  <p class="if-section-title">Canvas</p>
+                </div>
+                <div class="if-section-chevron">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.71875 8.53125L7 5.25L10.2812 8.53125" stroke="currentColor" stroke-width="1.225" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </button>
+              <div class="if-section-collapse">
+                <div class="if-section-inner">
+                  <div class="if-section-stack" id="mc-canvas-controls"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- TAB 3: Layers -->
+          <div class="tab-pane" id="pane-layers" role="tabpanel" hidden>
+            <section class="if-section">
+              <ul id="mc-layers" class="mc-layers"></ul>
+            </section>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <script src="./components/interface/components.js"></script>
+    <script>
+      // ---- SVG download (flattened standalone vector) -----------------------
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const rootStyle = getComputedStyle(document.documentElement);
+      const globalVar = (name) => rootStyle.getPropertyValue("--" + name).trim();
+      const VAR_RE = /var\(--([\w-]+)(?:\s*,\s*([^)]+))?\)/g;
+      const resolveVars = (str, local = {}) =>
+        str.replace(VAR_RE, (_, name, fallback) => local[name] || globalVar(name) || (fallback || "").trim());
+      const numAttr = (el, a, d = 0) => (el.hasAttribute(a) ? parseFloat(el.getAttribute(a)) : d);
+      const svgEl = (tag, attrs = {}) => {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        return el;
+      };
+      const urlId = (v) => ((v || "").match(/url\(#([^)]+)\)/) || [])[1];
+      let uid = 0;
+
+      // -- fonts (opentype.js reads glyph outlines, Manrope for everything) --
+      let opentypeReady;
+      const loadOpentype = () =>
+        (opentypeReady ||= new Promise((res, rej) => {
+          const s = document.createElement("script");
+          s.src = "https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js";
+          s.onload = () => res(window.opentype);
+          s.onerror = () => rej(new Error("Couldn't load opentype.js"));
+          document.head.appendChild(s);
+        }));
+      const fontCache = new Map();
+      const VALID_WEIGHTS = [400, 500, 600, 700, 800];
+      function getFont(_family, weight) {
+        const wNum = Number(weight) || 700;
+        const w = VALID_WEIGHTS.includes(wNum) ? wNum : 700;
+        const key = "Manrope" + w;
+        if (!fontCache.has(key)) {
+          const url = `https://cdn.jsdelivr.net/npm/@fontsource/manrope@5.0.20/files/manrope-latin-${w}-normal.woff`;
+          fontCache.set(key, loadOpentype().then(async (ot) => ot.parse(await (await fetch(url)).arrayBuffer())));
+        }
+        return fontCache.get(key);
+      }
+
+      async function outlineText(text) {
+        const weight = text.getAttribute("font-weight") || "700";
+        const size = numAttr(text, "font-size", 16);
+        const font = await getFont("Manrope", weight);
+        const str = text.textContent.replace(/[\n\r]/g, "").replace(/\t/g, " ").trim().replace(/ +/g, " ");
+        const unit = size / font.unitsPerEm;
+
+        let squeeze = 1;
+        if (text.hasAttribute("textLength")) {
+          const i = [...str].findIndex((c) => c.trim());
+          const adv = font.charToGlyph(str[i]).advanceWidth * unit;
+          if (adv) squeeze = text.getExtentOfChar(i).width / adv;
+        }
+
+        let d = "";
+        for (let i = 0; i < str.length; i++) {
+          if (!str[i].trim()) continue;
+          let p, rot;
+          try { p = text.getStartPositionOfChar(i); rot = text.getRotationOfChar(i); } catch { continue; }
+          const rad = (rot * Math.PI) / 180, cos = Math.cos(rad), sin = Math.sin(rad);
+          const T = (x, y) => {
+            x *= squeeze;
+            return [(p.x + x * cos - y * sin).toFixed(2), (p.y + x * sin + y * cos).toFixed(2)];
+          };
+          for (const c of font.charToGlyph(str[i]).getPath(0, 0, size).commands) {
+            if (c.type === "Z") { d += "Z"; continue; }
+            const pts = [];
+            if (c.x1 !== undefined) pts.push(...T(c.x1, c.y1));
+            if (c.x2 !== undefined) pts.push(...T(c.x2, c.y2));
+            pts.push(...T(c.x, c.y));
+            d += c.type + pts.join(" ");
+          }
+        }
+        const path = svgEl("path", { d });
+        const skip = /^(x|y|dx|dy|font-.*|text-anchor|letter-spacing|textLength|lengthAdjust)$/;
+        for (const a of text.attributes) if (!skip.test(a.name)) path.setAttribute(a.name, a.value);
+        if (!path.hasAttribute("fill")) path.setAttribute("fill", "#000");
+        text.replaceWith(path);
+      }
+
+      function expandUse(use) {
+        const ref = document.getElementById((use.getAttribute("href") || "").slice(1));
+        if (!ref) return use.remove();
+        const local = {};
+        (use.getAttribute("style") || "").split(";").forEach((decl) => {
+          const m = decl.match(/^\s*--([\w-]+)\s*:\s*(.+?)\s*$/);
+          if (m) local[m[1]] = resolveVars(m[2]);
+        });
+        let out;
+        if (ref.tagName === "symbol") {
+          const [, , vw, vh] = ref.getAttribute("viewBox").split(/[\s,]+/).map(Number);
+          const w = numAttr(use, "width", vw), h = numAttr(use, "height", vh);
+          const s = Math.min(w / vw, h / vh);
+          const tx = numAttr(use, "x") + (w - vw * s) / 2, ty = numAttr(use, "y") + (h - vh * s) / 2;
+          out = svgEl("g", { transform: `translate(${tx} ${ty}) scale(${s})` });
+          ref.childNodes.forEach((c) => out.appendChild(c.cloneNode(true)));
+          if (use.hasAttribute("fill")) out.setAttribute("fill", use.getAttribute("fill"));
+        } else {
+          out = ref.cloneNode(true);
+          out.removeAttribute("id");
+          for (const a of use.attributes) if (!/^(href|x|y|width|height|style)$/.test(a.name)) out.setAttribute(a.name, a.value);
+          if (use.hasAttribute("x") || use.hasAttribute("y")) out.setAttribute("transform", `translate(${numAttr(use, "x")} ${numAttr(use, "y")})`);
+        }
+        [out, ...out.querySelectorAll("*")].forEach((n) =>
+          [...n.attributes].forEach((a) => a.value.includes("var(") && n.setAttribute(a.name, resolveVars(a.value, local)))
+        );
+        use.replaceWith(out);
+      }
+
+      function dotsFromDashes(el) {
+        const [dash, gap] = (el.getAttribute("stroke-dasharray") || "").split(/[\s,]+/).map(Number);
+        if (dash !== 0 || !gap || el.getAttribute("stroke-linecap") !== "round") return;
+        const len = el.getTotalLength(), r = numAttr(el, "stroke-width") / 2;
+        const g = svgEl("g", { fill: el.getAttribute("stroke") });
+        for (let at = 0; at < len - 0.01; at += gap) {
+          const p = el.getPointAtLength(at);
+          g.appendChild(svgEl("circle", { cx: p.x.toFixed(2), cy: p.y.toFixed(2), r }));
+        }
+        el.replaceWith(g);
+      }
+
+      function polygonPoints(pathEl) {
+        const segs = pathEl.getAttribute("d").match(/[MLHVZ][^MLHVZ]*/gi);
+        const pts = []; let x = 0, y = 0;
+        for (const s of segs) {
+          const n = s.slice(1).trim().split(/[\s,]+/).filter(Boolean).map(Number);
+          const c = s[0].toUpperCase();
+          if (c === "M" || c === "L") { x = n[0]; y = n[1]; } else if (c === "H") x = n[0]; else if (c === "V") y = n[0]; else continue;
+          pts.push([x, y]);
+        }
+        return pts;
+      }
+      function insetPolygon(pts, d) {
+        const area = pts.reduce((a, p, i) => { const q = pts[(i + 1) % pts.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0);
+        const sgn = area > 0 ? 1 : -1;
+        const lines = pts.map((p, i) => {
+          const q = pts[(i + 1) % pts.length], dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy);
+          const nx = (-dy / L) * sgn * d, ny = (dx / L) * sgn * d;
+          return [[p[0] + nx, p[1] + ny], [dx, dy]];
+        });
+        return lines.map((l, i) => {
+          const [[x1, y1], [dx1, dy1]] = lines[(i - 1 + lines.length) % lines.length], [[x2, y2], [dx2, dy2]] = l;
+          const t = ((x2 - x1) * dy2 - (y2 - y1) * dx2) / (dx1 * dy2 - dy1 * dx2);
+          return [x1 + t * dx1, y1 + t * dy1];
+        });
+      }
+      const polyD = (pts) => "M" + pts.map((p) => p.map((v) => v.toFixed(2)).join(" ")).join("L") + "Z";
+
+      function tilePattern(el, pat, clipShape, defs) {
+        const bb = el.getBBox();
+        const w = numAttr(pat, "width"), h = numAttr(pat, "height"), px = numAttr(pat, "x"), py = numAttr(pat, "y");
+        const pt = pat.getAttribute("patternTransform");
+        let box = { x0: bb.x, y0: bb.y, x1: bb.x + bb.width, y1: bb.y + bb.height };
+        if (pt) {
+          const m = pat.patternTransform.baseVal.consolidate().matrix.inverse();
+          const cs = [[box.x0, box.y0], [box.x1, box.y0], [box.x0, box.y1], [box.x1, box.y1]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
+          box = { x0: Math.min(...cs.map((c) => c[0])), y0: Math.min(...cs.map((c) => c[1])), x1: Math.max(...cs.map((c) => c[0])), y1: Math.max(...cs.map((c) => c[1])) };
+        }
+        let fade = null;
+        const maskEl = urlId(el.getAttribute("mask")) && document.getElementById(urlId(el.getAttribute("mask")));
+        const fadeCircle = maskEl && maskEl.querySelector("circle");
+        if (fadeCircle) fade = { cx: numAttr(fadeCircle, "cx"), cy: numAttr(fadeCircle, "cy"), r: numAttr(fadeCircle, "r") };
+
+        const clipId = "flat-clip-" + ++uid;
+        const clip = svgEl("clipPath", { id: clipId });
+        clip.appendChild(clipShape);
+        defs.appendChild(clip);
+
+        const outer = svgEl("g", { "clip-path": `url(#${clipId})` });
+        if (el.hasAttribute("opacity")) outer.setAttribute("opacity", el.getAttribute("opacity"));
+        const inner = svgEl("g", pt ? { transform: pt } : {});
+        const isBg = (c) => c.tagName === "rect" && !numAttr(c, "x") && !numAttr(c, "y") && numAttr(c, "width") >= w && numAttr(c, "height") >= h;
+        const bg = [...pat.children].find(isBg);
+        if (bg && !fade) {
+          inner.appendChild(svgEl("rect", { x: box.x0 - w, y: box.y0 - h, width: box.x1 - box.x0 + 2 * w, height: box.y1 - box.y0 + 2 * h, fill: bg.getAttribute("fill") }));
+        }
+        outer.appendChild(inner);
+        for (let i = Math.floor((box.x0 - px) / w); i * w + px < box.x1; i++) {
+          for (let j = Math.floor((box.y0 - py) / h); j * h + py < box.y1; j++) {
+            const tx = px + i * w, ty = py + j * h;
+            const tile = svgEl("g", { transform: `translate(${tx} ${ty})` });
+            if (fade) {
+              const o = 1 - Math.hypot(tx + w / 2 - fade.cx, ty + h / 2 - fade.cy) / fade.r;
+              if (o <= 0.02) continue;
+              tile.setAttribute("opacity", o.toFixed(2));
+            }
+            [...pat.children].forEach((c) => !(bg && !fade && c === bg) && tile.appendChild(c.cloneNode(true)));
+            inner.appendChild(tile);
+          }
+        }
+        return outer;
+      }
+
+      function flattenPatterns(svg, defs) {
+        const isPattern = (v) => { const id = urlId(v); const p = id && document.getElementById(id); return p && p.tagName === "pattern" ? p : null; };
+        [...svg.querySelectorAll("[fill], [stroke]")].forEach((el) => {
+          if (el.closest("pattern, clipPath, mask, defs")) return;
+          const fillPat = isPattern(el.getAttribute("fill"));
+          const strokePat = isPattern(el.getAttribute("stroke"));
+          if (!fillPat && !strokePat) return;
+          const geom = () => { const g = el.cloneNode(false); ["fill", "stroke", "stroke-width", "stroke-dasharray", "mask", "opacity", "clip-path"].forEach((a) => g.removeAttribute(a)); return g; };
+          const pieces = [];
+          if (fillPat) pieces.push(tilePattern(el, fillPat, geom(), defs));
+          if (strokePat && el.tagName === "path") {
+            const pts = polygonPoints(el);
+            const band = svgEl("path", { d: polyD(pts) + polyD(insetPolygon(pts, numAttr(el, "stroke-width") / 2)), "clip-rule": "evenodd" });
+            pieces.push(tilePattern(el, strokePat, band, defs));
+          }
+          pieces.forEach((p) => el.before(p));
+          if (fillPat) el.setAttribute("fill", "none");
+          if (strokePat) el.removeAttribute("stroke");
+          el.removeAttribute("mask");
+          if (el.getAttribute("fill") === "none" && !el.hasAttribute("stroke")) el.remove();
+        });
+      }
+
+      async function buildStandaloneSVG(svg) {
+        const host = document.createElement("div");
+        host.style.cssText = "position:fixed;left:-10000px;top:0;width:175px;height:441px;visibility:hidden;pointer-events:none";
+        const clone = svg.cloneNode(true);
+        clone.setAttribute("width", "175");
+        clone.setAttribute("height", "441");
+        host.appendChild(clone);
+        document.body.appendChild(host);
+        try {
+          await document.fonts.ready;
+          let defs = clone.querySelector("defs");
+          if (!defs) { defs = svgEl("defs"); clone.prepend(defs); }
+
+          for (let changed = true; changed; ) {
+            changed = false;
+            const ids = new Set([...clone.innerHTML.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]));
+            for (const id of ids) {
+              const src = document.getElementById(id);
+              if (!src || clone.querySelector(`[id="${id}"]`)) continue;
+              if (!/^(clipPath|linearGradient|radialGradient)$/.test(src.tagName)) continue;
+              defs.appendChild(src.cloneNode(true));
+              changed = true;
+            }
+          }
+
+          for (const t of [...clone.querySelectorAll("text")]) await outlineText(t);
+          clone.querySelectorAll("[stroke-dasharray]").forEach(dotsFromDashes);
+
+          if (clone.innerHTML.includes("#ribbon")) {
+            if (!defs.querySelector("#ribbon-clip")) defs.prepend(document.getElementById("ribbon-clip").cloneNode(true));
+            if (!defs.querySelector("#ribbon")) defs.prepend(document.getElementById("ribbon").cloneNode(true));
+          }
+          let uses;
+          while ((uses = clone.querySelectorAll("use")).length) uses.forEach(expandUse);
+
+          [clone, ...clone.querySelectorAll("*")].forEach((n) =>
+            [...n.attributes].forEach((a) => a.value.includes("var(") && n.setAttribute(a.name, resolveVars(a.value)))
+          );
+
+          flattenPatterns(clone, defs);
+          [clone, ...clone.querySelectorAll("*")].forEach((n) =>
+            [...n.attributes].forEach((a) => a.value.includes("var(") && n.setAttribute(a.name, resolveVars(a.value)))
+          );
+
+          clone.querySelectorAll("pattern, mask, style, textPath, path[id^='tp-']").forEach((n) => n.remove());
+          defs.querySelectorAll("path[id]").forEach((p) => !clone.innerHTML.includes(`#${p.id}`) && p.remove());
+          clone.querySelectorAll("[style]").forEach((n) => n.removeAttribute("style"));
+          ["role", "aria-label", "style"].forEach((a) => clone.removeAttribute(a));
+          clone.setAttribute("xmlns", SVG_NS);
+
+          return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+        } finally {
+          host.remove();
+        }
+      }
+
+      function saveFile(text, name) {
+        const url = URL.createObjectURL(new Blob([text], { type: "image/svg+xml" }));
+        const a = Object.assign(document.createElement("a"), { href: url, download: name });
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    </script>
+
+    <script>
+      // ---- Banner Builder Core (restyled with Icon Factory components) ------
+      Promise.all([
+        "400 16px Manrope", "500 16px Manrope", "600 16px Manrope", "700 16px Manrope", "800 16px Manrope",
+      ].map((f) => document.fonts.load(f).catch(() => {}))).then(() => document.fonts.ready).then(() => {
+        const NS = "http://www.w3.org/2000/svg";
+        const W = 175, H = 441;
+        const CX = W / 2, CY = H / 2;
+        const SNAP = 4;
+        const OUTLINE = { left: 12, right: 163, top: 6, notch: 326, bottom: 425 };
+
+        const $ = (sel, root = document) => root.querySelector(sel);
+        const el = (tag, attrs = {}, ns = NS) => {
+          const n = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+          return n;
+        };
+        const h = (tag, attrs = {}, ...kids) => {
+          const n = el(tag, attrs, null);
+          kids.forEach((k) => n.append(k));
+          return n;
+        };
+
+        // Init collapsible static sections
+        document.querySelectorAll(".if-section").forEach((s) => {
+          if (s.querySelector(":scope > .if-section-head")) IF.initSection(s, true);
+        });
+
+        // ---- Sidebar Tabs (with sliding indicator pill) ---------------------
+        const tabButtons = [...document.querySelectorAll(".panel-tab")];
+        const tabIndicator = $("#panel-tab-indicator");
+        const panes = {
+          pieces: $("#pane-pieces"),
+          controls: $("#pane-controls"),
+          layers: $("#pane-layers"),
+        };
+        let activeTab = "pieces";
+
+        function positionTabIndicator() {
+          const btn = tabButtons.find((b) => b.dataset.tab === activeTab);
+          if (!btn) return;
+          const x = btn.offsetLeft + (btn.offsetWidth - 48) / 2;
+          tabIndicator.style.transform = `translateX(${x}px)`;
+        }
+
+        function setPanelTab(tab) {
+          activeTab = tab;
+          tabButtons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+          Object.entries(panes).forEach(([k, p]) => { p.hidden = k !== tab; });
+          positionTabIndicator();
+        }
+        tabButtons.forEach((b) => b.addEventListener("click", () => setPanelTab(b.dataset.tab)));
+        new ResizeObserver(positionTabIndicator).observe($(".panel-tabs"));
+        setPanelTab("pieces");
+
+        // ---- Export Popover -------------------------------------------------
+        const toolbarWrap = $("#stage-toolbar-wrap");
+        const exportPopover = $("#export-popover");
+        const exportToggle = $("#mc-export-toggle");
+        let exportOpen = false;
+        function setExportOpen(next) {
+          exportOpen = next;
+          exportPopover.hidden = !next;
+          exportToggle.setAttribute("aria-expanded", String(next));
+        }
+        exportToggle.addEventListener("click", () => setExportOpen(!exportOpen));
+        document.addEventListener("pointerdown", (e) => {
+          if (exportOpen && !toolbarWrap.contains(e.target)) setExportOpen(false);
+        });
+        document.addEventListener("keydown", (e) => {
+          if (exportOpen && e.key === "Escape") setExportOpen(false);
+        });
+
+        const root = $("#merge");
+        const svg = $("#mc-svg");
+        const layers = {
+          grid: $("#mc-grid"), content: $("#mc-content"), guides: $("#mc-guides"), sel: $("#mc-sel"),
+        };
+        const ui = {
+          library: $("#mc-library"),
+          layerList: $("#mc-layers"),
+          inspector: $("#mc-inspector"),
+          emptySelection: $("#sec-empty-selection"),
+          undo: $("#mc-undo"),
+          redo: $("#mc-redo"),
+          clear: $("#mc-clear"),
+          download: $("#mc-download"),
+          downloadLabel: $("#mc-download-label"),
+          downloadMenu: $("#mc-download-menu"),
+          copyLink: $("#mc-copy-link"),
+          preview: $("#mc-preview"),
+          empty: $("#mc-empty"),
+          tabCount: $("#mc-tab-count"),
+          tbGrid: $("#tb-grid"),
+        };
+
+        // ---- Piece catalogue ------------------------------------------------
+        const defs = new Map();
+        const banners = [];
+        document.querySelectorAll("#mc-sources svg[data-banner]").forEach((src) => {
+          const title = src.dataset.banner;
+          const group = { title, keys: [] };
+          src.querySelectorAll("[data-piece]").forEach((node) => {
+            const name = node.dataset.piece;
+            const key = node.dataset.pid;
+            if (!defs.has(key)) {
+              defs.set(key, { key, banner: title, name, els: [] });
+              group.keys.push(key);
+            }
+            defs.get(key).els.push(node);
+          });
+          if (group.keys.length) banners.push(group);
+        });
+
+        function measure(d) {
+          let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+          d.els.forEach((n) => {
+            const b = n.getBBox();
+            x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y);
+            x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+          });
+          let pad = 0;
+          d.els.forEach((n) => [n, ...n.querySelectorAll("*")].forEach((c) => {
+            const st = c.getAttribute("stroke");
+            if (st && st !== "none" && !c.closest("clipPath, mask, pattern")) pad = Math.max(pad, (parseFloat(c.getAttribute("stroke-width")) || 1) / 2);
+          }));
+          if (d.els.every((n) => n.getAttribute("href") === "#ribbon" && n.getAttribute("fill") === "none")) pad = 0;
+          x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+          d.bb = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+          d.cx = x0 + d.bb.w / 2;
+          d.cy = y0 + d.bb.h / 2;
+          d.ribbonStroke = d.els.every((n) => n.getAttribute("href") === "#ribbon" && n.getAttribute("fill") === "none");
+        }
+        defs.forEach(measure);
+
+        function pieceContent(d) {
+          const g = el("g");
+          if (d.ribbonStroke) g.setAttribute("clip-path", "url(#ribbon-clip)");
+          d.els.forEach((n) => {
+            const c = n.cloneNode(true);
+            c.removeAttribute("data-piece");
+            c.removeAttribute("data-pid");
+            g.appendChild(c);
+          });
+          return g;
+        }
+
+        // ---- Text (Manrope for everything) ----------------------------------
+        const MANROPE_WEIGHTS = [
+          { value: "400", label: "Regular" },
+          { value: "500", label: "Medium" },
+          { value: "600", label: "SemiBold" },
+          { value: "700", label: "Bold" },
+          { value: "800", label: "ExtraBold" },
+        ];
+        const VALID_TEXT_WEIGHTS = [400, 500, 600, 700, 800];
+        const TEXT_DEFAULT = { t: "YOUR TEXT", f: "m", w: 700, z: 22, c: "#f4edd6", b: 0, l: 1 };
+        const textSrc = el("svg", { "data-banner": "Text", viewBox: `0 0 ${W} ${H}` });
+        $("#mc-sources").appendChild(textSrc);
+
+        function encodeText(cfg) {
+          const bytes = new TextEncoder().encode(JSON.stringify(cfg));
+          let bin = "";
+          bytes.forEach((b) => (bin += String.fromCharCode(b)));
+          return "T" + btoa(bin).replace(/\+/g, "-").replace(/\//g, ".").replace(/=+$/, "");
+        }
+        function decodeText(code) {
+          try {
+            const b64 = code.slice(1).replace(/-/g, "+").replace(/\./g, "/");
+            const bin = atob(b64 + "===".slice((b64.length + 3) % 4));
+            const cfg = { ...TEXT_DEFAULT, ...JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (ch) => ch.charCodeAt(0)))) };
+            return cleanText(cfg);
+          } catch { return null; }
+        }
+        function cleanText(cfg) {
+          return {
+            t: String(cfg.t || "").slice(0, 60) || "Text",
+            f: "m",
+            w: VALID_TEXT_WEIGHTS.includes(+cfg.w) ? +cfg.w : 700,
+            z: Math.max(4, Math.min(120, +cfg.z || 22)),
+            c: /^#[0-9a-f]{6}$/i.test(cfg.c) ? cfg.c.toLowerCase() : "#f4edd6",
+            b: Math.max(-100, Math.min(100, Math.round(+cfg.b || 0))),
+            l: Math.max(-5, Math.min(20, +cfg.l || 0)),
+          };
+        }
+
+        function textDef(code, cfg = decodeText(code)) {
+          if (defs.has(code)) return defs.get(code);
+          if (!cfg) return null;
+          const BASE_Y = 160;
+          const g = el("g", { "data-piece": `“${cfg.t}”`, "data-pid": code });
+          const text = el("text", {
+            "font-family": "Manrope", "font-weight": cfg.w, "font-size": cfg.z,
+            "letter-spacing": cfg.l, fill: cfg.c, "text-anchor": "middle",
+          });
+          textSrc.appendChild(g);
+          g.appendChild(text);
+          if (!cfg.b) {
+            text.setAttribute("x", CX);
+            text.setAttribute("y", BASE_Y);
+            text.textContent = cfg.t;
+          } else {
+            text.textContent = cfg.t;
+            const width = Math.max(1, text.getComputedTextLength()) * 1.04;
+            const theta = (Math.abs(cfg.b) / 100) * Math.PI;
+            const R = width / theta;
+            const sx = CX - R * Math.sin(theta / 2), ex = CX + R * Math.sin(theta / 2);
+            const dy = R - R * Math.cos(theta / 2);
+            const d = cfg.b > 0
+              ? `M${sx} ${BASE_Y + dy}A${R} ${R} 0 0 1 ${ex} ${BASE_Y + dy}`
+              : `M${sx} ${BASE_Y - dy}A${R} ${R} 0 0 0 ${ex} ${BASE_Y - dy}`;
+            let hash = 5381;
+            for (const ch of code) hash = ((hash * 33) ^ ch.charCodeAt(0)) >>> 0;
+            const pathId = "tp-" + hash.toString(36);
+            g.insertBefore(el("path", { id: pathId, d, fill: "none" }), text);
+            text.textContent = "";
+            const tp = el("textPath", { href: "#" + pathId, startOffset: "50%" });
+            tp.textContent = cfg.t;
+            text.appendChild(tp);
+          }
+          const def = { key: code, banner: "Text", name: `“${cfg.t}”`, els: [g], text: true, cfg };
+          defs.set(code, def);
+          measure(def);
+          return def;
+        }
+
+        // ---- User SVG Uploads -----------------------------------------------
+        const UPLOADS_KEY = "meji-uploads-v1";
+        const MAX_UPLOAD = 1.5e6;
+        const uploadSrc = el("svg", { "data-banner": "Your uploads", viewBox: `0 0 ${W} ${H}` });
+        $("#mc-sources").appendChild(uploadSrc);
+        let uploads = [];
+        try { uploads = JSON.parse(localStorage.getItem(UPLOADS_KEY) || "[]"); } catch {}
+        if (!Array.isArray(uploads)) uploads = [];
+
+        function svgDataURL(text) {
+          const bytes = new TextEncoder().encode(text);
+          let bin = "";
+          for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+          return "data:image/svg+xml;base64," + btoa(bin);
+        }
+        function prepareSVG(text) {
+          if (text.length > MAX_UPLOAD) throw new Error("that file is too large (keep it under 1.5 MB)");
+          const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+          const svgRoot = doc.documentElement;
+          if (doc.querySelector("parsererror") || svgRoot.localName !== "svg") throw new Error("that doesn't look like a valid SVG file");
+          svgRoot.querySelectorAll("script, foreignObject").forEach((n) => n.remove());
+          [svgRoot, ...svgRoot.querySelectorAll("*")].forEach((n) =>
+            [...n.attributes].forEach((a) => /^on/i.test(a.name) && n.removeAttribute(a.name)));
+          let w, h;
+          const vb = (svgRoot.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+          if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { w = vb[2]; h = vb[3]; }
+          else {
+            w = parseFloat(svgRoot.getAttribute("width")) || 100;
+            h = parseFloat(svgRoot.getAttribute("height")) || 100;
+            svgRoot.setAttribute("viewBox", `0 0 ${w} ${h}`);
+          }
+          return { svg: new XMLSerializer().serializeToString(svgRoot), w, h };
+        }
+        function registerUpload(u) {
+          const scale = Math.min(120 / u.w, 160 / u.h);
+          const w = u.w * scale, hh = u.h * scale;
+          const img = el("image", {
+            "data-piece": u.name, "data-pid": u.id,
+            x: CX - w / 2, y: 180 - hh / 2, width: w, height: hh,
+            preserveAspectRatio: "xMidYMid meet", href: svgDataURL(u.svg),
+          });
+          uploadSrc.appendChild(img);
+          const d = { key: u.id, banner: "Your uploads", name: u.name, els: [img], upload: true };
+          defs.set(u.id, d);
+          measure(d);
+          return d;
+        }
+        function saveUploads() {
+          localStorage.setItem(UPLOADS_KEY, JSON.stringify(uploads));
+        }
+        uploads = uploads.filter((u) => u && /^u[a-z0-9]+$/.test(u.id) && typeof u.svg === "string");
+        uploads.forEach(registerUpload);
+
+        // ---- State ----------------------------------------------------------
+        let state = {
+          items: [],
+          grid: true, gridSize: 10, snapGrid: true, snapCenter: true, snapOutline: true, clip: true,
+        };
+        let selected = null;
+        let nextId = 1;
+        let history = [];
+        let future = [];
+
+        // ---- URL Share State ------------------------------------------------
+        const urlView = { view: null, light: null, wind: null };
+        const fmt = (v) => String(Math.round(v * 10) / 10 || 0);
+        function encodeItems() {
+          return state.items.map((it) => {
+            const nums = [fmt(it.x), fmt(it.y), String(Math.round(it.s * 100)), fmt(it.r || 0)];
+            const dflt = ["0", "0", "100", "0"];
+            while (nums.length && nums[nums.length - 1] === dflt[nums.length - 1]) nums.pop();
+            return (it.hidden ? "~" : "") + [it.key, ...nums].join("_");
+          }).join(",");
+        }
+        function shareQuery() {
+          const parts = [`b=${encodeItems()}`];
+          if (!state.clip) parts.push("clip=0");
+          if (urlView.view === "3d") {
+            parts.push("view=3d");
+            if (urlView.light) parts.push(`light=${urlView.light}`);
+            if (urlView.wind != null) parts.push(`wind=${urlView.wind}`);
+          }
+          return "?" + parts.join("&");
+        }
+        const shareLabel = $("#mc-saved");
+        function persist() {
+          const q = shareQuery();
+          if (q !== location.search) {
+            window.history.replaceState(null, "", location.pathname + q + location.hash);
+            shareLabel.textContent = "Synced";
+          }
+        }
+        window.mejiSetView = (v) => {
+          Object.assign(urlView, v || { view: null, light: null, wind: null });
+          persist();
+        };
+
+        const q = new URLSearchParams(location.search);
+        const parseN = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
+        if (q.has("b")) {
+          for (const tok of (q.get("b") || "").split(",")) {
+            if (!tok) continue;
+            const hidden = tok.startsWith("~");
+            const [code, x, y, sc, r] = (hidden ? tok.slice(1) : tok).split("_");
+            if (code.startsWith("T")) textDef(code);
+            if (!defs.has(code)) continue;
+            state.items.push({
+              id: state.items.length + 1, key: code, hidden,
+              x: parseN(x, 0), y: parseN(y, 0), r: parseN(r, 0),
+              s: Math.max(0.1, Math.min(6, parseN(sc, 100) / 100)),
+            });
+          }
+          state.clip = q.get("clip") !== "0";
+        } else {
+          state.items = ["hbg", "kbd"]
+            .filter((key) => defs.has(key))
+            .map((key, i) => ({ id: i + 1, key, x: 0, y: 0, s: 1, r: 0, hidden: false }));
+        }
+        const openPreviewOnLoad = q.get("view") === "3d";
+        nextId = state.items.length + 1;
+
+        const snapshot = () => JSON.stringify(state);
+        function commit() {
+          history.push(snapshot());
+          if (history.length > 100) history.shift();
+          future = [];
+          persist();
+          syncButtons();
+        }
+        function restore(json) {
+          state = JSON.parse(json);
+          if (!state.items.some((i) => i.id === selected)) selected = null;
+          persist();
+          renderAll();
+        }
+        function undo() {
+          if (history.length < 2) return;
+          future.push(history.pop());
+          restore(history[history.length - 1]);
+        }
+        function redo() {
+          if (!future.length) return;
+          const s = future.pop();
+          history.push(s);
+          restore(s);
+        }
+        history.push(snapshot());
+
+        const itemById = (id) => state.items.find((i) => i.id === id);
+        const itemBox = (it) => {
+          const d = defs.get(it.key);
+          const ow = d.bb.w * it.s, oh = d.bb.h * it.s;
+          const rad = ((it.r || 0) * Math.PI) / 180;
+          const cos = Math.abs(Math.cos(rad)), sin = Math.abs(Math.sin(rad));
+          const w = ow * cos + oh * sin, hh = ow * sin + oh * cos;
+          const cx = d.cx + it.x, cy = d.cy + it.y;
+          return { x: cx - w / 2, y: cy - hh / 2, w, h: hh, cx, cy, ow, oh };
+        };
+        const transformOf = (it) => {
+          const d = defs.get(it.key);
+          return `translate(${it.x} ${it.y}) translate(${d.cx} ${d.cy}) rotate(${it.r || 0}) scale(${it.s}) translate(${-d.cx} ${-d.cy})`;
+        };
+        const normAngle = (a) => { a = ((a % 360) + 360) % 360; return a > 180 ? a - 360 : a; };
+
+        // ---- Mount Icon Factory Controls ------------------------------------
+        // 1. Transform Input scrubbers
+        const transformGrid = $("#mc-transform-grid");
+        const inX = IF.createInput({
+          title: "X", value: 0, min: -400, max: 400, step: 1,
+          onInput: (v) => { const it = itemById(selected); if (!it) return; it.x = v; updateItemTransform(it, false); },
+          onChange: () => commit(),
+        });
+        const inY = IF.createInput({
+          title: "Y", value: 0, min: -600, max: 600, step: 1,
+          onInput: (v) => { const it = itemById(selected); if (!it) return; it.y = v; updateItemTransform(it, false); },
+          onChange: () => commit(),
+        });
+        const inS = IF.createInput({
+          title: "Scale %", value: 100, min: 10, max: 600, step: 5,
+          onInput: (v) => { const it = itemById(selected); if (!it) return; it.s = Math.max(0.1, Math.min(6, v / 100)); updateItemTransform(it, false); },
+          onChange: () => commit(),
+        });
+        const inR = IF.createInput({
+          title: "Rotate °", value: 0, min: -180, max: 180, step: 1,
+          onInput: (v) => { const it = itemById(selected); if (!it) return; it.r = normAngle(v); updateItemTransform(it, false); },
+          onChange: () => commit(),
+        });
+        transformGrid.append(inX.el, inY.el, inS.el, inR.el);
+
+        // 2. Typography Controls (Manrope)
+        const txText = $("#mc-tx-text");
+        const txWeight = IF.createDropdown({
+          title: "Font Weight",
+          value: "700",
+          options: MANROPE_WEIGHTS,
+          onChange: (w) => updateText({ w: +w }, true),
+        });
+        $("#mc-tx-weight-slot").appendChild(txWeight.el);
+
+        const txSize = IF.createInput({
+          title: "Size", value: 22, min: 4, max: 120, step: 1,
+          onInput: (z) => updateText({ z }, false),
+          onChange: (z) => updateText({ z }, true),
+        });
+        const txLs = IF.createInput({
+          title: "Spacing", value: 1, min: -5, max: 20, step: 0.5,
+          onInput: (l) => updateText({ l }, false),
+          onChange: (l) => updateText({ l }, true),
+        });
+        $("#mc-tx-metrics-slot").append(txSize.el, txLs.el);
+
+        const txBend = IF.createSlider({
+          title: "Curve", value: 0, min: -100, max: 100, step: 1,
+          format: (b) => (b === 0 ? "Flat" : (b > 0 ? "↑ " : "↓ ") + Math.abs(b)),
+          onInput: (b) => updateText({ b }, false),
+          onChange: (b) => updateText({ b }, true),
+        });
+        $("#mc-tx-curve-slot").appendChild(txBend.el);
+
+        const txColor = IF.createSwap({
+          title: "Color", value: "#f4edd6",
+          onInput: (c) => updateText({ c }, false),
+          onChange: (c) => updateText({ c }, true),
+        });
+        $("#mc-tx-color-slot").appendChild(txColor.el);
+
+        const txSwatches = [...document.querySelectorAll(".mc-swatch[data-color]")];
+        txSwatches.forEach((b) => b.addEventListener("click", () => updateText({ c: b.dataset.color }, true)));
+
+        // 3. Canvas Controls (Icon Factory Selects & Dropdown)
+        const canvasControls = $("#mc-canvas-controls");
+        const ctlGrid = IF.createSelect({
+          title: "Grid", checked: state.grid,
+          onChange: (v) => { state.grid = v; commit(); renderAll(); },
+        });
+        const ctlGridSize = IF.createDropdown({
+          title: "Grid Size", value: String(state.gridSize),
+          options: [
+            { value: "5", label: "5 px" },
+            { value: "10", label: "10 px" },
+            { value: "12.5", label: "12.5 px" },
+            { value: "25", label: "25 px" },
+          ],
+          onChange: (v) => { state.gridSize = +v; commit(); renderAll(); },
+        });
+        const ctlSnapGrid = IF.createSelect({
+          title: "Snap to Grid", checked: state.snapGrid,
+          onChange: (v) => { state.snapGrid = v; commit(); renderAll(); },
+        });
+        const ctlSnapCenter = IF.createSelect({
+          title: "Snap to Centre", checked: state.snapCenter,
+          onChange: (v) => { state.snapCenter = v; commit(); renderAll(); },
+        });
+        const ctlSnapOutline = IF.createSelect({
+          title: "Snap to Outline", checked: state.snapOutline,
+          onChange: (v) => { state.snapOutline = v; commit(); renderAll(); },
+        });
+        const ctlClip = IF.createSelect({
+          title: "Clip to Ribbon", checked: state.clip,
+          onChange: (v) => { state.clip = v; commit(); renderAll(); },
+        });
+        canvasControls.append(
+          ctlGrid.el,
+          ctlGridSize.el,
+          ctlSnapGrid.el,
+          ctlSnapCenter.el,
+          ctlSnapOutline.el,
+          ctlClip.el
+        );
+
+        // Quick toggles in StageToolbar
+        ui.tbGrid.addEventListener("click", () => { state.grid = !state.grid; commit(); renderAll(); });
+
+        // ---- Rendering ------------------------------------------------------
+        function renderGrid() {
+          layers.grid.replaceChildren();
+          if (!state.grid) return;
+          const G = state.gridSize;
+          const path = (d, cls) => layers.grid.appendChild(el("path", { d, class: cls }));
+          let minor = "", major = "";
+          for (let x = 0, i = 0; x <= W + 0.01; x += G, i++) (i % 5 ? (minor += `M${x} 0V${H}`) : (major += `M${x} 0V${H}`));
+          for (let y = 0, i = 0; y <= H + 0.01; y += G, i++) (i % 5 ? (minor += `M0 ${y}H${W}`) : (major += `M0 ${y}H${W}`));
+          path(minor, "mc-grid-minor");
+          path(major, "mc-grid-major");
+          path(`M${CX} 0V${H}M0 ${CY}H${W}`, "mc-grid-center");
+        }
+
+        function renderContent() {
+          layers.content.replaceChildren();
+          layers.content.setAttribute("clip-path", state.clip ? "url(#ribbon-clip)" : "none");
+          state.items.forEach((it) => {
+            if (it.hidden) return;
+            const g = el("g", { class: "mc-item", "data-id": it.id, transform: transformOf(it) });
+            g.appendChild(pieceContent(defs.get(it.key)));
+            layers.content.appendChild(g);
+          });
+          ui.empty.hidden = state.items.length > 0;
+        }
+
+        function renderSelection() {
+          layers.sel.replaceChildren();
+          const it = itemById(selected);
+          if (!it || it.hidden) return;
+          const b = itemBox(it);
+          const px = 1 / (svg.getScreenCTM()?.a || 1);
+          const g = el("g", { transform: `translate(${b.cx} ${b.cy}) rotate(${it.r || 0})` });
+          const x0 = -b.ow / 2, y0 = -b.oh / 2;
+          g.appendChild(el("rect", { x: x0, y: y0, width: b.ow, height: b.oh, class: "mc-sel-box" }));
+          const hs = 10 * px, stem = 22 * px;
+          g.appendChild(el("path", { d: `M0 ${y0}V${y0 - stem}`, class: "mc-rot-stem" }));
+          g.appendChild(el("circle", { cx: 0, cy: y0 - stem, r: 6 * px, class: "mc-rot-handle", "aria-label": "Rotate" }));
+          g.appendChild(el("rect", {
+            x: -x0 - hs / 2, y: -y0 - hs / 2, width: hs, height: hs, class: "mc-handle",
+            "aria-label": "Scale",
+          }));
+          layers.sel.appendChild(g);
+        }
+
+        function renderGuides(lines = []) {
+          layers.guides.replaceChildren();
+          lines.forEach(([axis, v]) => {
+            layers.guides.appendChild(el("path", { d: axis === "x" ? `M${v} -20V${H + 20}` : `M-20 ${v}H${W + 20}`, class: "mc-guide" }));
+          });
+        }
+
+        const TYPES = [
+          ["Backgrounds", /background/i],
+          ["Borders", /edge|frame|border/i],
+          ["Illustrations", /head|mama/i],
+          ["Labels & badges", /pill|tag|band|emblem/i],
+          ["Ornaments", /ornament|diamond/i],
+          ["Type", /pop|year|est|meji|curved|new york/i],
+          ["Frames & panels", /./],
+        ];
+        const typeOf = (name) => TYPES.find(([, re]) => re.test(name))[0];
+
+        // Display-only: "Background · cream" -> "Cream". Raw names stay for lookups/grouping.
+        const BG_PREFIX = /^background\s*[·.:_\-\/]\s*(.+)$/i;
+        const labelOf = (d) => {
+          if (d.text || d.upload) return d.name;
+          const m = BG_PREFIX.exec(d.name);
+          if (!m) return d.name;
+          return m[1]
+            .replace(/([a-z])([A-Z])/g, "$1 $2")
+            .replace(/[_\-.]+/g, " ")
+            .trim()
+            .replace(/\b\w/g, (c) => c.toUpperCase());
+        };
+
+        const ICON = {
+          eye: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg>',
+          eyeOff: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M6.5 4C7 3.7 7.5 3.5 8 3.5c4 0 6.5 4.5 6.5 4.5s-.7 1.3-2 2.5M4 5.5C2.4 6.7 1.5 8 1.5 8S4 12.5 8 12.5c1 0 1.9-.3 2.7-.7"/></svg>',
+          x: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.75 3.75L10.25 10.25M10.25 3.75L3.75 10.25"/></svg>',
+        };
+
+        function startLayerDrag(e, it, li, fromIdx) {
+          if (e.button !== 0 || e.target.closest(".mc-icon")) return;
+          const startY = e.clientY;
+          let active = false;
+          let dropIdx = fromIdx;
+          const rows = () => [...ui.layerList.querySelectorAll(".mc-layer")];
+
+          const clearIndicators = () => {
+            rows().forEach((r) => r.classList.remove("is-drop-before", "is-drop-after"));
+          };
+
+          const updateDropTarget = (clientY) => {
+            clearIndicators();
+            const list = rows();
+            let target = list.length;
+            for (let i = 0; i < list.length; i++) {
+              const rect = list[i].getBoundingClientRect();
+              if (clientY < rect.top + rect.height / 2) {
+                target = i;
+                break;
+              }
+            }
+            dropIdx = target;
+            if (target < list.length) {
+              list[target].classList.add("is-drop-before");
+            } else if (list.length) {
+              list[list.length - 1].classList.add("is-drop-after");
+            }
+          };
+
+          const cleanup = () => {
+            removeEventListener("pointermove", onMove);
+            removeEventListener("pointerup", onUp);
+            removeEventListener("pointercancel", onCancel);
+            clearIndicators();
+            li.classList.remove("is-dragging");
+            document.body.classList.remove("mc-dragging");
+          };
+
+          const mine = (ev) => ev.pointerId === e.pointerId;
+          const onMove = (ev) => {
+            if (!mine(ev)) return;
+            if (!active) {
+              if (Math.abs(ev.clientY - startY) < 4) return;
+              active = true;
+              li.dataset.dragged = "1";
+              li.classList.add("is-dragging");
+              document.body.classList.add("mc-dragging");
+            }
+            ev.preventDefault();
+            updateDropTarget(ev.clientY);
+          };
+
+          const onUp = (ev) => {
+            if (!mine(ev)) return;
+            const didDrag = active;
+            cleanup();
+            if (didDrag) {
+              const topFirst = [...state.items].reverse();
+              const [moved] = topFirst.splice(fromIdx, 1);
+              const insertAt = dropIdx > fromIdx ? dropIdx - 1 : dropIdx;
+              if (insertAt !== fromIdx) {
+                topFirst.splice(insertAt, 0, moved);
+                state.items = topFirst.reverse();
+                commit();
+                renderAll();
+              }
+            }
+            setTimeout(() => delete li.dataset.dragged, 0);
+          };
+
+          const onCancel = (ev) => {
+            if (ev?.pointerId !== undefined && !mine(ev)) return;
+            cleanup();
+            setTimeout(() => delete li.dataset.dragged, 0);
+          };
+
+          addEventListener("pointermove", onMove);
+          addEventListener("pointerup", onUp);
+          addEventListener("pointercancel", onCancel);
+        }
+
+        function renderLayers() {
+          ui.layerList.replaceChildren();
+          if (!state.items.length) {
+            ui.layerList.append(h("li", { class: "mc-layers-empty" }, "No pieces yet"));
+            return;
+          }
+          [...state.items].reverse().forEach((it, idx) => {
+            const d = defs.get(it.key);
+            const category = d.text ? "Text" : d.upload ? "Your SVG" : typeOf(d.name);
+            const li = h("li", { class: "mc-layer" + (it.id === selected ? " is-selected" : "") + (it.hidden ? " is-hidden" : "") });
+            const pick = h("button", { type: "button", class: "mc-layer-name", "aria-pressed": String(it.id === selected) },
+              h("span", {}, labelOf(d)), h("small", {}, category));
+            pick.addEventListener("click", () => { if (!li.dataset.dragged) select(it.id); });
+            li.addEventListener("pointerdown", (e) => startLayerDrag(e, it, li, idx));
+            const btn = (label, icon, fn) => {
+              const b = h("button", { type: "button", class: "mc-icon", "aria-label": label, title: label });
+              b.innerHTML = icon;
+              b.addEventListener("click", fn);
+              return b;
+            };
+            li.append(
+              pick,
+              btn(it.hidden ? "Show" : "Hide", it.hidden ? ICON.eyeOff : ICON.eye, () => {
+                it.hidden = !it.hidden;
+                if (it.hidden && selected === it.id) selected = null;
+                commit();
+                renderAll();
+              }),
+              btn("Remove", ICON.x, () => remove(it.id)),
+            );
+            ui.layerList.append(li);
+          });
+        }
+
+        function renderTextControls(it) {
+          const d = it && defs.get(it.key);
+          const textSec = $("#mc-text");
+          textSec.hidden = !d?.text;
+          if (!d?.text) return;
+          const c = d.cfg;
+          if (document.activeElement !== txText) txText.value = c.t;
+          txWeight.setValue(String(c.w));
+          txSize.setValue(c.z);
+          txLs.setValue(c.l);
+          txBend.setValue(c.b);
+          txColor.setValue(c.c);
+          txSwatches.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.color === c.c)));
+        }
+
+        function renderInspector() {
+          const it = itemById(selected);
+          ui.inspector.hidden = !it;
+          ui.emptySelection.hidden = Boolean(it);
+          renderTextControls(it);
+          if (!it) return;
+          $("#mc-in-name").textContent = labelOf(defs.get(it.key));
+          inX.setValue(+it.x.toFixed(1));
+          inY.setValue(+it.y.toFixed(1));
+          inS.setValue(Math.round(it.s * 100));
+          inR.setValue(+(it.r || 0).toFixed(1));
+        }
+
+        function syncButtons() {
+          ui.undo.disabled = history.length < 2;
+          ui.redo.disabled = !future.length;
+          ui.tabCount.textContent = state.items.length ? String(state.items.length) : "";
+          ui.clear.disabled = ui.download.disabled = ui.downloadMenu.disabled = ui.preview.disabled = !state.items.length;
+          ui.tbGrid.classList.toggle("is-active", state.grid);
+        }
+
+        function renderAll() {
+          ctlGrid.setChecked(state.grid);
+          ctlGridSize.setValue(String(state.gridSize));
+          ctlSnapGrid.setChecked(state.snapGrid);
+          ctlSnapCenter.setChecked(state.snapCenter);
+          ctlSnapOutline.setChecked(state.snapOutline !== false);
+          ctlClip.setChecked(state.clip);
+          renderGrid();
+          renderContent();
+          renderSelection();
+          renderLayers();
+          renderInspector();
+          syncButtons();
+        }
+
+        function updateItemTransform(it, syncInputs = true) {
+          const g = layers.content.querySelector(`[data-id="${it.id}"]`);
+          if (g) g.setAttribute("transform", transformOf(it));
+          renderSelection();
+          if (syncInputs) renderInspector();
+        }
+
+        // ---- Actions --------------------------------------------------------
+        function addPiece(key, at, exact) {
+          const it = { id: nextId++, key, x: 0, y: 0, s: 1, r: 0, hidden: false };
+          if (exact) {
+            it.x = exact.x;
+            it.y = exact.y;
+          } else if (at) {
+            const d = defs.get(key);
+            it.x = at.x - d.cx;
+            it.y = at.y - d.cy;
+            Object.assign(it, snapPosition(it, it.x, it.y).pos);
+          }
+          state.items.push(it);
+          selected = it.id;
+          commit();
+          renderAll();
+        }
+        function remove(id) {
+          state.items = state.items.filter((i) => i.id !== id);
+          if (selected === id) selected = null;
+          commit();
+          renderAll();
+        }
+        function duplicate(id) {
+          const it = itemById(id);
+          if (!it) return;
+          const step = state.snapGrid ? state.gridSize : 8;
+          const copy = { ...it, id: nextId++, x: it.x + step, y: it.y + step };
+          state.items.splice(state.items.indexOf(it) + 1, 0, copy);
+          selected = copy.id;
+          commit();
+          renderAll();
+        }
+        function reorder(id, dir) {
+          const i = state.items.findIndex((x) => x.id === id);
+          const j = i + dir;
+          if (i < 0 || j < 0 || j >= state.items.length) return;
+          [state.items[i], state.items[j]] = [state.items[j], state.items[i]];
+          commit();
+          renderAll();
+        }
+        function select(id) {
+          selected = id;
+          persist();
+          renderSelection();
+          renderLayers();
+          renderInspector();
+        }
+
+        // ---- Snapping -------------------------------------------------------
+        function snapPosition(it, nx, ny, disabled = false) {
+          const d = defs.get(it.key);
+          const box = itemBox(it);
+          const hw = box.w / 2, hh = box.h / 2;
+          const guides = [];
+          const axis = (pos, half, centreTargets, a) => {
+            const c = (a === "x" ? d.cx : d.cy) + pos;
+            if (disabled) return pos;
+            const cands = [];
+            if (state.snapCenter) centreTargets.forEach((t) => cands.push([c, t]));
+            if (state.snapOutline !== false) {
+              if (a === "x") {
+                cands.push([c - half, OUTLINE.left], [c + half, OUTLINE.right]);
+              } else {
+                cands.push([c - half, OUTLINE.top], [c + half, OUTLINE.notch], [c + half, OUTLINE.bottom]);
+              }
+            }
+            let best = null;
+            for (const [p, t] of cands) {
+              const dist = Math.abs(p - t);
+              if (dist < SNAP && (!best || dist < best.dist)) best = { delta: t - p, t, dist };
+            }
+            if (best) { guides.push([a, best.t]); return pos + best.delta; }
+            if (state.snapGrid) {
+              const G = state.gridSize;
+              let best = null;
+              for (const p of [c - half, c, c + half]) {
+                const g = Math.round(p / G) * G;
+                const dist = Math.abs(g - p);
+                if (!best || dist < best.dist) best = { delta: g - p, dist };
+              }
+              return pos + best.delta;
+            }
+            return pos;
+          };
+          const others = state.items.filter((o) => o.id !== it.id && !o.hidden).map(itemBox);
+          const x = axis(nx, hw, [CX, ...others.map((b) => b.cx)], "x");
+          const y = axis(ny, hh, [CY, ...others.map((b) => b.cy)], "y");
+          return { pos: { x, y }, guides };
+        }
+
+        // ---- Pointer interaction --------------------------------------------
+        const toSvg = (e) => {
+          const p = svg.createSVGPoint();
+          p.x = e.clientX; p.y = e.clientY;
+          return p.matrixTransform(svg.getScreenCTM().inverse());
+        };
+        let drag = null;
+        let lastTap = { id: null, t: 0 };
+
+        svg.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0) return;
+          svg.focus({ preventScroll: true });
+          const pt = toSvg(e);
+          if (e.target.classList.contains("mc-rot-handle")) {
+            const it = itemById(selected);
+            const b = itemBox(it);
+            drag = { mode: "rotate", it, cx: b.cx, cy: b.cy, startR: it.r || 0, startA: Math.atan2(pt.y - b.cy, pt.x - b.cx) };
+          } else if (e.target.classList.contains("mc-handle")) {
+            const it = itemById(selected);
+            const b = itemBox(it);
+            drag = { mode: "scale", it, startS: it.s, cx: b.cx, cy: b.cy, startDist: Math.hypot(pt.x - b.cx, pt.y - b.cy) || 1 };
+          } else {
+            const g = e.target.closest(".mc-item");
+            if (!g) { select(null); return; }
+            const it = itemById(+g.dataset.id);
+            select(it.id);
+            const now = performance.now();
+            if (defs.get(it.key)?.text && lastTap.id === it.id && now - lastTap.t < 400) {
+              lastTap = { id: null, t: 0 };
+              setPanelTab("pieces");
+              setTimeout(() => { txText.focus(); txText.select(); }, 0);
+              return;
+            }
+            lastTap = { id: it.id, t: now };
+            drag = { mode: "move", it, start: pt, x0: it.x, y0: it.y, moved: false };
+          }
+          svg.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        });
+
+        svg.addEventListener("pointermove", (e) => {
+          if (!drag) return;
+          const pt = toSvg(e);
+          const { it } = drag;
+          if (drag.mode === "move") {
+            const nx = drag.x0 + pt.x - drag.start.x, ny = drag.y0 + pt.y - drag.start.y;
+            const { pos, guides } = snapPosition(it, nx, ny, e.altKey);
+            it.x = pos.x; it.y = pos.y;
+            drag.moved = true;
+            renderGuides(guides);
+          } else if (drag.mode === "rotate") {
+            const a = Math.atan2(pt.y - drag.cy, pt.x - drag.cx);
+            let r = drag.startR + ((a - drag.startA) * 180) / Math.PI;
+            if (e.shiftKey) r = Math.round(r / 45) * 45;
+            else if (!e.altKey) {
+              const near = Math.round(r / 15) * 15;
+              if (Math.abs(near - r) < 4) r = near;
+            }
+            it.r = normAngle(r);
+            drag.moved = true;
+          } else {
+            let s = drag.startS * (Math.hypot(pt.x - drag.cx, pt.y - drag.cy) / drag.startDist);
+            if (!e.altKey) s = Math.round(s * 20) / 20;
+            it.s = Math.max(0.1, Math.min(6, s));
+            drag.moved = true;
+          }
+          updateItemTransform(it);
+        });
+
+        const endDrag = () => {
+          if (!drag) return;
+          if (drag.moved) commit();
+          drag = null;
+          renderGuides();
+        };
+        svg.addEventListener("pointerup", endDrag);
+        svg.addEventListener("pointercancel", endDrag);
+
+        // Library → canvas drag
+        const canvasBox = $(".mc-canvas");
+        function startLibraryDrag(e, d, tile) {
+          if (e.button !== 0) return;
+          const start = { x: e.clientX, y: e.clientY };
+          const temp = { id: -1, key: d.key, x: 0, y: 0, s: 1, r: 0 };
+          let active = false, ghost = null, preview = null, over = false;
+
+          const makeGhost = () => {
+            const k = svg.getScreenCTM().a;
+            ghost = el("svg", {
+              viewBox: `${d.bb.x} ${d.bb.y} ${d.bb.w} ${d.bb.h}`, class: "mc-ghost", "aria-hidden": "true",
+              width: d.bb.w * k, height: d.bb.h * k, overflow: "visible",
+            });
+            ghost.appendChild(pieceContent(d));
+            document.body.appendChild(ghost);
+            preview = el("g", { class: "mc-preview" });
+            preview.appendChild(pieceContent(d));
+            document.body.classList.add("mc-dragging");
+          };
+          const place = (ev) => {
+            const r = canvasBox.getBoundingClientRect();
+            over = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+            if (over) {
+              const pt = toSvg(ev);
+              const { pos, guides } = snapPosition(temp, pt.x - d.cx, pt.y - d.cy, ev.altKey);
+              temp.x = pos.x; temp.y = pos.y;
+              preview.setAttribute("transform", transformOf(temp));
+              if (!preview.isConnected) layers.content.appendChild(preview);
+              ghost.style.visibility = "hidden";
+              renderGuides(guides);
+            } else {
+              preview.remove();
+              renderGuides();
+              ghost.style.visibility = "visible";
+              ghost.style.left = ev.clientX - ghost.width.baseVal.value / 2 + "px";
+              ghost.style.top = ev.clientY - ghost.height.baseVal.value / 2 + "px";
+            }
+          };
+          const cleanup = () => {
+            removeEventListener("pointermove", onMove);
+            removeEventListener("pointerup", onUp);
+            removeEventListener("pointercancel", onCancel);
+            removeEventListener("keydown", onKey, true);
+            ghost?.remove();
+            preview?.remove();
+            renderGuides();
+            document.body.classList.remove("mc-dragging");
+          };
+          const mine = (ev) => ev.pointerId === e.pointerId;
+          const onMove = (ev) => {
+            if (!mine(ev)) return;
+            if (!active) {
+              if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 5) return;
+              active = true;
+              tile.dataset.dragged = "1";
+              makeGhost();
+            }
+            ev.preventDefault();
+            place(ev);
+          };
+          const onUp = (ev) => {
+            if (!mine(ev)) return;
+            const drop = active && over;
+            cleanup();
+            if (drop) addPiece(d.key, null, { x: temp.x, y: temp.y });
+            setTimeout(() => delete tile.dataset.dragged, 0);
+          };
+          const onCancel = (ev) => { if (ev?.pointerId !== undefined && !mine(ev)) return; cleanup(); setTimeout(() => delete tile.dataset.dragged, 0); };
+          const onKey = (ev) => { if (ev.key === "Escape" && active) { ev.stopPropagation(); onCancel(); } };
+          addEventListener("pointermove", onMove);
+          addEventListener("pointerup", onUp);
+          addEventListener("pointercancel", onCancel);
+          addEventListener("keydown", onKey, true);
+        }
+
+        // ---- Keyboard shortcuts ---------------------------------------------
+        root.addEventListener("keydown", (e) => {
+          if (e.target.matches("input, select, textarea")) return;
+          const mod = e.metaKey || e.ctrlKey;
+          if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+          if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
+          const it = itemById(selected);
+          if (!it) return;
+          if (mod && e.key.toLowerCase() === "d") { e.preventDefault(); duplicate(it.id); return; }
+          if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); remove(it.id); return; }
+          if (e.key === "Escape") { select(null); return; }
+          if (e.key === "," || e.key === "." || e.key === "<" || e.key === ">") {
+            const step = e.shiftKey ? 15 : 1;
+            it.r = normAngle((it.r || 0) + (e.key === "," || e.key === "<" ? -step : step));
+            updateItemTransform(it);
+            commit();
+            return;
+          }
+          if (e.key === "]") { reorder(it.id, 1); return; }
+          if (e.key === "[") { reorder(it.id, -1); return; }
+          const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+          if (arrows[e.key]) {
+            e.preventDefault();
+            const step = e.shiftKey ? (state.snapGrid ? state.gridSize : 10) : 1;
+            it.x += arrows[e.key][0] * step;
+            it.y += arrows[e.key][1] * step;
+            updateItemTransform(it);
+            commit();
+          }
+        });
+
+        // ---- Pieces Library (built with Icon Factory SectionContainers) -----
+        const signature = (d) => d.els.map((n) => n.outerHTML.replace(/\s*data-piece="[^"]*"/g, "").replace(/#b\d+-/g, "#b-").replace(/\s+/g, " ")).join("");
+
+        function pieceTile(d, onDelete) {
+          const pad = 4;
+          const thumb = el("svg", {
+            viewBox: `${d.bb.x - pad} ${d.bb.y - pad} ${d.bb.w + pad * 2} ${d.bb.h + pad * 2}`,
+            "aria-hidden": "true", class: "mc-thumb",
+          });
+          thumb.appendChild(pieceContent(d));
+          const btnKids = [thumb, h("span", {}, labelOf(d))];
+          if (d.upload) btnKids.push(h("small", {}, "Your SVG"));
+          const btn = h("button", { type: "button", class: "mc-piece", title: `Add “${labelOf(d)}” (or drag onto the artboard)` }, ...btnKids);
+          btn.addEventListener("click", () => { if (!btn.dataset.dragged) addPiece(d.key); });
+          btn.addEventListener("pointerdown", (e) => startLibraryDrag(e, d, btn));
+          const li = h("li", { class: onDelete ? "mc-upload" : "" }, btn);
+          if (onDelete) {
+            const del = h("button", { type: "button", class: "mc-del", "aria-label": `Delete “${d.name}”`, title: "Delete from this browser" });
+            del.innerHTML = ICON.x;
+            del.addEventListener("click", onDelete);
+            li.append(del);
+          }
+          return li;
+        }
+
+        const filePick = Object.assign(document.createElement("input"), { type: "file", accept: ".svg,image/svg+xml", multiple: true, hidden: true });
+        document.body.appendChild(filePick);
+        $("#btn-import-svg").addEventListener("click", () => filePick.click());
+        $("#btn-add-text").addEventListener("click", addText);
+
+        filePick.addEventListener("change", async () => {
+          const files = [...filePick.files];
+          filePick.value = "";
+          for (const file of files) {
+            try {
+              const { svg, w, h } = prepareSVG(await file.text());
+              let id;
+              do id = "u" + Math.random().toString(36).slice(2, 7); while (defs.has(id));
+              const u = { id, name: file.name.replace(/\.svg$/i, "").slice(0, 40) || "My SVG", svg, w, h };
+              uploads.push(u);
+              try { saveUploads(); } catch {
+                uploads.pop();
+                alert(`“${file.name}” couldn't be saved: browser storage is full or blocked.`);
+                continue;
+              }
+              registerUpload(u);
+              renderLibrary();
+              addPiece(id);
+            } catch (err) {
+              alert(`Couldn't import “${file.name}”: ${err.message}.`);
+            }
+          }
+        });
+
+        function deleteUpload(id) {
+          const u = uploads.find((x) => x.id === id);
+          if (!u || !confirm(`Delete “${u.name}” from this browser? It will also be removed from the banner.`)) return;
+          uploads = uploads.filter((x) => x.id !== id);
+          try { saveUploads(); } catch {}
+          defs.get(id)?.els.forEach((n) => n.remove());
+          defs.delete(id);
+          const strip = (json) => { const st = JSON.parse(json); st.items = st.items.filter((i) => i.key !== id); return JSON.stringify(st); };
+          history = history.map(strip);
+          future = future.map(strip);
+          state.items = state.items.filter((i) => i.key !== id);
+          if (!itemById(selected)) selected = null;
+          commit();
+          renderLibrary();
+          renderAll();
+        }
+
+        function renderLibrary() {
+          ui.library.replaceChildren();
+
+          const mine = [...defs.values()].filter((d) => d.upload);
+          if (mine.length) {
+            const sec = IF.createSection({ title: "Your Uploads", badge: mine.length, defaultOpen: true });
+            const mineList = h("ul", { class: "mc-pieces" });
+            mine.forEach((d) => mineList.append(pieceTile(d, () => deleteUpload(d.key))));
+            sec.body.appendChild(mineList);
+            ui.library.appendChild(sec.el);
+          }
+
+          const groups = new Map(TYPES.map(([t]) => [t, new Map()]));
+          defs.forEach((d) => {
+            if (d.upload || d.text) return;
+            const bucket = groups.get(typeOf(d.name));
+            const sig = signature(d);
+            if (!bucket.has(sig)) bucket.set(sig, d);
+          });
+          groups.forEach((bucket, type) => {
+            if (!bucket.size) return;
+            const sec = IF.createSection({ title: type, badge: bucket.size, defaultOpen: true });
+            const list = h("ul", { class: "mc-pieces" });
+            bucket.forEach((d) => list.appendChild(pieceTile(d)));
+            sec.body.appendChild(list);
+            ui.library.appendChild(sec.el);
+          });
+        }
+
+        // ---- Toolbar & Inspector Actions ------------------------------------
+        ui.undo.addEventListener("click", undo);
+        ui.redo.addEventListener("click", redo);
+        ui.clear.addEventListener("click", () => {
+          setExportOpen(false);
+          if (!confirm("Remove every piece from the canvas?")) return;
+          state.items = [];
+          selected = null;
+          commit();
+          renderAll();
+        });
+
+        ui.copyLink.addEventListener("click", async () => {
+          setExportOpen(false);
+          try {
+            await navigator.clipboard.writeText(location.href);
+            ui.downloadLabel.textContent = "Copied";
+            setTimeout(() => { ui.downloadLabel.textContent = "Export"; }, 1400);
+          } catch {
+            ui.downloadLabel.textContent = "Copy failed";
+            setTimeout(() => { ui.downloadLabel.textContent = "Export"; }, 1400);
+          }
+        });
+
+        const action = (id, fn) => $(id).addEventListener("click", () => { const it = itemById(selected); if (it) fn(it); });
+        action("#mc-in-ch", (it) => { it.x += CX - itemBox(it).cx; updateItemTransform(it); commit(); });
+        action("#mc-in-cv", (it) => { it.y += CY - itemBox(it).cy; updateItemTransform(it); commit(); });
+        action("#mc-in-reset", (it) => { it.x = 0; it.y = 0; it.s = 1; it.r = 0; updateItemTransform(it); commit(); });
+        action("#mc-in-dup", (it) => duplicate(it.id));
+        action("#mc-in-del", (it) => remove(it.id));
+
+        // ---- Text Editing ---------------------------------------------------
+        function updateText(patch, final) {
+          const it = itemById(selected);
+          const d = it && defs.get(it.key);
+          if (!d?.text) return;
+          const cfg = cleanText({ ...d.cfg, ...patch });
+          const code = encodeText(cfg);
+          if (code !== it.key) {
+            textDef(code, cfg);
+            it.key = code;
+            renderContent();
+            renderSelection();
+            renderLayers();
+            renderTextControls(it);
+            persist();
+          }
+          if (final) commit();
+        }
+        txText.addEventListener("input", () => txText.value.trim() && updateText({ t: txText.value }, false));
+        txText.addEventListener("change", () => updateText({ t: txText.value.trim() || "Text" }, true));
+
+        function addText() {
+          const def = textDef(encodeText(cleanText(TEXT_DEFAULT)));
+          addPiece(def.key);
+          const textSec = $("#mc-text");
+          if (textSec.classList.contains("is-collapsed")) {
+            textSec.querySelector(":scope > .if-section-head")?.click();
+          }
+          $(".sidebar-body")?.scrollTo({ top: 0, behavior: "smooth" });
+          setTimeout(() => { txText.focus(); txText.select(); }, 0);
+        }
+
+        // ---- Export & 3D Preview --------------------------------------------
+        function compositionSVG() {
+          const out = el("svg", { viewBox: `0 0 ${W} ${H}` });
+          const g = el("g", state.clip ? { "clip-path": "url(#ribbon-clip)" } : {});
+          state.items.forEach((it) => {
+            if (it.hidden) return;
+            const wrap = el("g", { transform: transformOf(it) });
+            wrap.appendChild(pieceContent(defs.get(it.key)));
+            g.appendChild(wrap);
+          });
+          out.appendChild(g);
+          return out;
+        }
+
+        async function runDownload() {
+          setExportOpen(false);
+          const out = compositionSVG();
+          ui.download.disabled = true;
+          ui.downloadLabel.textContent = "Saving…";
+          try {
+            saveFile(await buildStandaloneSVG(out), "event-banner.svg");
+            ui.downloadLabel.textContent = "Saved";
+            setTimeout(() => { ui.downloadLabel.textContent = "Export"; }, 1400);
+          } catch (err) {
+            console.error(err);
+            alert("Couldn't build the SVG: " + err.message);
+            ui.downloadLabel.textContent = "Export";
+          } finally {
+            syncButtons();
+          }
+        }
+        ui.download.addEventListener("click", runDownload);
+        ui.downloadMenu.addEventListener("click", runDownload);
+
+        ui.preview.addEventListener("click", async () => {
+          ui.preview.disabled = true;
+          const span = ui.preview.querySelector("span");
+          const prevText = span.textContent;
+          span.textContent = "…";
+          try {
+            const svgText = await buildStandaloneSVG(compositionSVG());
+            if (!window.openBannerPreview) throw new Error("The 3D preview didn't load (check your connection).");
+            await window.openBannerPreview(svgText);
+          } catch (err) {
+            console.error(err);
+            alert("Couldn't open the 3D preview: " + err.message);
+          } finally {
+            span.textContent = prevText;
+            syncButtons();
+          }
+        });
+
+        renderLibrary();
+        renderAll();
+        if (openPreviewOnLoad && state.items.length) ui.preview.click();
+        else persist();
+        new ResizeObserver(renderSelection).observe(svg);
+      });
+    </script>
+
+    <script type="module">
+      // ---- 3D cloth preview (Three.js Verlet physics, Icon Factory UI) ------
+      const COLS = 20, ROWS = 50;
+      const RIB = { x0: 12, x1: 163, y0: 6, y1: 425 };
+      const CW = (RIB.x1 - RIB.x0) / 100, CH = (RIB.y1 - RIB.y0) / 100, TOP = 2.2;
+      const WALL_Z = -0.62;
+      const TEX_SCALE = 6;
+
+      const PRESETS = {
+        studio: { label: "Studio", bg: "#ebe6dc", wall: "#e4ded2", exposure: 1.0 },
+        golden: { label: "Golden", bg: "#2e2326", wall: "#5b4036", exposure: 1.05 },
+        gallery: { label: "Gallery", bg: "#121212", wall: "#1b1b1b", exposure: 1.15 },
+        neon: { label: "Neon", bg: "#0c0a1c", wall: "#141130", exposure: 1.1 },
+      };
+
+      let THREE, OrbitControls, preview = null;
+      const WIND_MAX = 24;
+      const smooth = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+      function windCycle(t) {
+        const T = 16, u = t % T, breeze = 0.18;
+        let level;
+        if (u < 4) level = breeze;
+        else if (u < 8) level = breeze + (1 - breeze) * smooth(4, 8, u);
+        else if (u < 10) level = 1;
+        else level = 1 - (1 - breeze) * smooth(10, 16, u);
+        return level * (0.94 + 0.06 * Math.sin(t * 2.3));
+      }
+
+      const hashCell = (x, y, z) => (Math.imul(x, 92837111) ^ Math.imul(y, 689287499) ^ Math.imul(z, 283923481)) & 4095;
+      const HALF = [0, 0, 0];
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+        if (dx > 0 || (dx === 0 && (dy > 0 || (dy === 0 && dz > 0)))) HALF.push(dx, dy, dz);
+      }
+
+      async function openBannerPreview(svgText) {
+        if (preview) return;
+        if (!THREE) {
+          THREE = await import("three");
+          ({ OrbitControls } = await import("three/addons/controls/OrbitControls.js"));
+        }
+        preview = window.__bannerPreview = new ClothPreview(svgText);
+        await preview.init();
+      }
+      window.openBannerPreview = openBannerPreview;
+
+      async function rasterise(svgText) {
+        const url = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml" }));
+        try {
+          const img = new Image();
+          img.src = url;
+          await img.decode();
+          const c = document.createElement("canvas");
+          c.width = 175 * TEX_SCALE;
+          c.height = 441 * TEX_SCALE;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          return c;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      function weaveTexture() {
+        const c = document.createElement("canvas");
+        c.width = c.height = 64;
+        const g = c.getContext("2d");
+        g.fillStyle = "#808080";
+        g.fillRect(0, 0, 64, 64);
+        for (let y = 0; y < 64; y += 4) {
+          for (let x = 0; x < 64; x += 4) {
+            const over = ((x + y) / 4) % 2 === 0;
+            g.fillStyle = over ? "#b4b4b4" : "#5a5a5a";
+            g.fillRect(x, y, over ? 4 : 1.5, over ? 1.5 : 4);
+          }
+        }
+        const t = new THREE.CanvasTexture(c);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(28, 70);
+        return t;
+      }
+
+      class ClothPreview {
+        constructor(svgText) {
+          this.svgText = svgText;
+          const q = new URLSearchParams(location.search);
+          const w = q.get("wind");
+          this.preset = q.get("light") in PRESETS ? q.get("light") : "studio";
+          this.wind = w !== "0";
+          this.windStrength = w && w !== "0" ? Math.max(0.05, Math.min(1, +w / 100 || 0.5)) : 0.5;
+          this.windTime = 0;
+          this.windLevel = 0;
+          this.grabbed = -1;
+          this.time = 0;
+        }
+
+        async init() {
+          this.buildOverlay();
+          try {
+            this.texCanvas = await rasterise(this.svgText);
+            this.alpha = this.texCanvas.getContext("2d").getImageData(0, 0, this.texCanvas.width, this.texCanvas.height).data;
+          } catch (err) {
+            console.error(err);
+            this.status.textContent = "Couldn't render the banner for the preview.";
+            return;
+          }
+          this.setupScene();
+          this.setupCloth();
+          this.applyPreset(this.preset);
+          this.bindInput();
+          this.syncLink();
+          this.status.hidden = true;
+          this.last = performance.now();
+          this.loop = this.loop.bind(this);
+          this.raf = requestAnimationFrame(this.loop);
+        }
+
+        buildOverlay() {
+          const o = document.createElement("div");
+          o.className = "pv";
+          o.setAttribute("role", "dialog");
+          o.setAttribute("aria-modal", "true");
+          o.setAttribute("aria-label", "3D banner preview");
+          o.innerHTML = `
+            <div class="pv-bar-wrap">
+              <div class="pv-bar">
+                <div class="pv-presets" role="group" aria-label="Lighting">
+                  ${Object.entries(PRESETS).map(([k, p]) => `<button type="button" class="pv-seg" data-preset="${k}">${p.label}</button>`).join("")}
+                </div>
+                <div class="pv-wind-box">
+                  <label class="pv-check"><input type="checkbox" class="pv-wind" /> Wind</label>
+                  <input type="range" class="pv-range" min="0" max="1" step="0.05" aria-label="Wind strength" />
+                </div>
+                <div class="pv-group">
+                  <button type="button" class="if-btn if-btn-secondary if-btn-sm pv-reset" title="Reset cloth">
+                    <svg width="14" height="14" viewBox="0 0 14 15" fill="none" aria-hidden="true"><path d="M3.6625 5.78204C3.98871 4.90268 4.59564 4.15535 5.38939 3.6557C6.18313 3.15604 7.11942 2.93192 8.05337 3.01801C8.98732 3.10411 9.86687 3.49562 10.5559 4.13196C11.2449 4.7683 11.705 5.61399 11.8649 6.53816C12.0249 7.46234 11.8758 8.41346 11.4407 9.24436C11.0056 10.0753 10.3089 10.7396 9.45816 11.1346C8.60747 11.5295 7.65032 11.6331 6.73482 11.4293C5.81932 11.2255 4.99652 10.7256 4.39375 10.007M3.5 3.34454V5.94454H6.1" stroke="currentColor" stroke-width="1.09688" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Reset
+                  </button>
+                  <button type="button" class="if-btn if-btn-primary if-btn-sm pv-close" aria-label="Close preview">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.75 3.75L10.25 10.25M10.25 3.75L3.75 10.25" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="pv-stage"></div>
+            <p class="pv-status">Stitching your banner…</p>
+            <p class="pv-hint">Drag banner to pull fabric · drag background to orbit · scroll to zoom · <kbd>Esc</kbd> to close</p>`;
+          document.body.appendChild(o);
+          document.body.classList.add("pv-open");
+          this.root = o;
+          this.stage = o.querySelector(".pv-stage");
+          this.status = o.querySelector(".pv-status");
+
+          o.querySelectorAll(".pv-seg").forEach((b) => b.addEventListener("click", () => this.applyPreset(b.dataset.preset)));
+          const wind = o.querySelector(".pv-wind"), range = o.querySelector(".pv-range");
+          range.min = "0";
+          wind.checked = this.wind;
+          range.value = this.wind ? this.windStrength : 0;
+          wind.addEventListener("change", () => {
+            this.wind = wind.checked;
+            if (this.wind) {
+              if (this.windStrength < 0.05) this.windStrength = 0.5;
+              range.value = this.windStrength;
+              this.windTime = 0;
+            } else {
+              range.value = 0;
+            }
+            this.syncLink();
+          });
+          range.addEventListener("input", () => {
+            const v = +range.value;
+            if (v <= 0.001) {
+              this.wind = false;
+            } else {
+              if (!this.wind) this.windTime = 0;
+              this.wind = true;
+              this.windStrength = v;
+            }
+            wind.checked = this.wind;
+            this.syncLink();
+          });
+          o.querySelector(".pv-reset").addEventListener("click", () => this.resetCloth());
+          o.querySelector(".pv-close").addEventListener("click", () => this.close());
+          this.onKey = (e) => { if (e.key === "Escape") this.close(); };
+          addEventListener("keydown", this.onKey);
+          this.returnFocus = document.getElementById("mc-preview");
+          o.querySelector(".pv-close").focus();
+        }
+
+        setupScene() {
+          const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true }));
+          r.setPixelRatio(Math.min(devicePixelRatio, 2));
+          r.shadowMap.enabled = true;
+          r.shadowMap.type = THREE.PCFSoftShadowMap;
+          r.toneMapping = THREE.NeutralToneMapping;
+          this.stage.appendChild(r.domElement);
+
+          this.scene = new THREE.Scene();
+          this.camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+          this.camera.position.set(0.7, 0.45, 10.2);
+          this.controls = new OrbitControls(this.camera, r.domElement);
+          this.controls.target.set(0, 0.4, 0);
+          this.controls.enableDamping = true;
+          this.controls.minDistance = 3.5;
+          this.controls.maxDistance = 16;
+          this.controls.maxPolarAngle = Math.PI * 0.62;
+          this.controls.minAzimuthAngle = -Math.PI * 0.42;
+          this.controls.maxAzimuthAngle = Math.PI * 0.42;
+          this.controls.update();
+
+          this.wallMat = new THREE.MeshStandardMaterial({ roughness: 0.95 });
+          const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 24), this.wallMat);
+          const WALL_FACE = WALL_Z - 0.02;
+          wall.position.set(0, 0, WALL_FACE);
+          wall.receiveShadow = true;
+          wall.updateMatrix();
+          wall.matrixAutoUpdate = false;
+          this.scene.add(wall);
+
+          const brass = new THREE.MeshStandardMaterial({ color: 0x9a7b3c, metalness: 0.85, roughness: 0.32 });
+          const rodLen = CW + 0.5;
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, rodLen, 24), brass);
+          rod.rotation.z = Math.PI / 2;
+          rod.position.set(0, TOP + 0.02, 0);
+          for (const s of [-1, 1]) {
+            const fin = new THREE.Mesh(new THREE.SphereGeometry(0.08, 24, 16), brass);
+            fin.position.set((s * rodLen) / 2, TOP + 0.02, 0);
+            const ax = s * (CW / 2 + 0.12);
+            const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, -WALL_FACE, 12), brass);
+            arm.rotation.x = Math.PI / 2;
+            arm.position.set(ax, TOP + 0.02, WALL_FACE / 2);
+            const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 24), brass);
+            plate.rotation.x = Math.PI / 2;
+            plate.position.set(ax, TOP + 0.02, WALL_FACE + 0.01);
+            [fin, arm, plate].forEach((m) => {
+              m.castShadow = true;
+              m.updateMatrix();
+              m.matrixAutoUpdate = false;
+              this.scene.add(m);
+            });
+          }
+          rod.castShadow = true;
+          rod.updateMatrix();
+          rod.matrixAutoUpdate = false;
+          this.scene.add(rod);
+
+          this._reach = new THREE.Vector3();
+          this._hit = new THREE.Vector3();
+          this._tmp = new THREE.Vector3();
+          this._planeN = new THREE.Vector3();
+          this._from = new THREE.Vector3();
+          this._goal = new THREE.Vector3();
+          this.resize = () => {
+            const { clientWidth: w, clientHeight: h } = this.stage;
+            r.setSize(w, h);
+            this.camera.aspect = w / h;
+            this.camera.fov = w / h < 0.75 ? 44 : 32;
+            this.camera.updateProjectionMatrix();
+            this._rect = r.domElement.getBoundingClientRect();
+          };
+          this.resize();
+          this.ro = new ResizeObserver(this.resize);
+          this.ro.observe(this.stage);
+        }
+
+        syncLink() {
+          window.mejiSetView?.({
+            view: "3d", light: this.preset,
+            wind: this.wind ? Math.round(this.windStrength * 100) : 0,
+          });
+        }
+
+        applyPreset(name) {
+          const p = PRESETS[name] || PRESETS.studio;
+          this.preset = name in PRESETS ? name : "studio";
+          this.syncLink();
+          this.root.querySelectorAll(".pv-seg").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === this.preset)));
+          this.root.dataset.preset = this.preset;
+          if (!this.scene) return;
+
+          this.scene.background = new THREE.Color(p.bg);
+          this.wallMat.color.set(p.wall);
+          this.renderer.toneMappingExposure = p.exposure;
+          if (this.lights) this.scene.remove(this.lights);
+          const L = (this.lights = new THREE.Group());
+          const target = new THREE.Object3D();
+          target.position.set(0, 0, 0);
+          L.add(target);
+
+          const shadowed = (light, size = 3.2) => {
+            light.castShadow = true;
+            light.shadow.mapSize.set(2048, 2048);
+            light.shadow.bias = -0.0004;
+            light.shadow.normalBias = 0.02;
+            if (light.isDirectionalLight) {
+              Object.assign(light.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 0.5, far: 30 });
+            }
+            light.shadow.radius = 6;
+            return light;
+          };
+          const dir = (color, intensity, x, y, z, shadow) => {
+            const d = new THREE.DirectionalLight(color, intensity);
+            d.position.set(x, y, z);
+            d.target = target;
+            L.add(shadow ? shadowed(d) : d);
+          };
+          const spot = (color, intensity, x, y, z, angle, shadow) => {
+            const s = new THREE.SpotLight(color, intensity, 0, angle, 0.65, 1.6);
+            s.position.set(x, y, z);
+            s.target = target;
+            L.add(shadow ? shadowed(s) : s);
+          };
+
+          if (this.preset === "studio") {
+            L.add(new THREE.HemisphereLight(0xffffff, 0x8c857a, 0.55));
+            dir(0xffffff, 2.6, -3, 5, 6, true);
+            dir(0xffe9d6, 0.7, 5, 1, 4);
+            dir(0xffffff, 1.3, 1, 4, -3);
+          } else if (this.preset === "golden") {
+            L.add(new THREE.HemisphereLight(0xffc98f, 0x3a2a40, 0.95));
+            dir(0xffa04d, 3.0, 4.5, 3.2, 5, true);
+            dir(0xffd2a6, 0.45, 0, 1, 6);
+            dir(0x6f7dff, 0.6, -5, 2, 3);
+          } else if (this.preset === "gallery") {
+            L.add(new THREE.AmbientLight(0xffffff, 0.08));
+            spot(0xfff2dc, 70, 0, 6.5, 4.5, 0.42, true);
+          } else {
+            L.add(new THREE.AmbientLight(0x6060ff, 0.1));
+            spot(0xff2fb4, 140, -3.6, 0.8, 3.2, 0.7, true);
+            spot(0x22e3ff, 140, 3.6, 1.8, 3.2, 0.7, false);
+            spot(0xffffff, 5, 0, 6, 5, 0.35, false);
+          }
+          this.scene.add(L);
+        }
+
+        setupCloth() {
+          const n = (COLS + 1) * (ROWS + 1);
+          this.pos = new Float32Array(n * 3);
+          this.prev = new Float32Array(n * 3);
+          this.invMass = new Float32Array(n);
+          this.idx = (i, j) => j * (COLS + 1) + i;
+
+          const cons = [];
+          const link = (a, b, stiff) => cons.push(a, b, stiff);
+          for (let j = 0; j <= ROWS; j++) {
+            for (let i = 0; i <= COLS; i++) {
+              const a = this.idx(i, j);
+              if (i < COLS) link(a, this.idx(i + 1, j), 1);
+              if (j < ROWS) link(a, this.idx(i, j + 1), 1);
+              if (i < COLS && j < ROWS) {
+                link(a, this.idx(i + 1, j + 1), 0.9);
+                link(this.idx(i + 1, j), this.idx(i, j + 1), 0.9);
+              }
+              if (i < COLS - 1) link(a, this.idx(i + 2, j), 0.45);
+              if (j < ROWS - 1) link(a, this.idx(i, j + 2), 0.45);
+              if (i < COLS - 3) link(a, this.idx(i + 4, j), 0.18);
+            }
+          }
+          const nc = cons.length / 3;
+          this.consA = new Int32Array(nc);
+          this.consB = new Int32Array(nc);
+          this.stiff = new Float32Array(nc);
+          for (let c = 0; c < nc; c++) { this.consA[c] = cons[c * 3]; this.consB[c] = cons[c * 3 + 1]; this.stiff[c] = cons[c * 3 + 2]; }
+          this.thickness = (CW / COLS) * 1.0;
+          this.hashCount = new Int32Array(4097);
+          this.hashStart = new Int32Array(4097);
+          this.hashItems = new Int32Array(n);
+          this.cellX = new Int32Array(n);
+          this.cellY = new Int32Array(n);
+          this.cellZ = new Int32Array(n);
+          this.hashMask = this.hashCount.length - 2;
+          this.gridI = new Int16Array(n);
+          this.gridJ = new Int16Array(n);
+          for (let k = 0; k < n; k++) { this.gridI[k] = k % (COLS + 1); this.gridJ[k] = Math.floor(k / (COLS + 1)); }
+          this.renderPrev = new Float32Array(n * 3);
+          this.freeMove = new Uint8Array(n);
+          this.restX = new Float32Array(n);
+          for (let k = 0; k < n; k++) this.restX[k] = (this.gridI[k] / COLS - 0.5) * CW;
+          this.rest = new Float32Array(nc);
+          this.resetCloth();
+          for (let c = 0; c < this.rest.length; c++) {
+            const a = this.consA[c] * 3, b = this.consB[c] * 3;
+            this.rest[c] = Math.hypot(this.pos[a] - this.pos[b], this.pos[a + 1] - this.pos[b + 1], this.pos[a + 2] - this.pos[b + 2]);
+          }
+
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.BufferAttribute(this.pos.slice(), 3));
+          const uv = new Float32Array(n * 2);
+          for (let j = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++) {
+            const k = this.idx(i, j);
+            uv[k * 2] = (RIB.x0 + (i / COLS) * (RIB.x1 - RIB.x0)) / 175;
+            uv[k * 2 + 1] = 1 - (RIB.y0 + (j / ROWS) * (RIB.y1 - RIB.y0)) / 441;
+          }
+          geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+          const index = [];
+          for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
+            const a = this.idx(i, j), b = this.idx(i + 1, j), c = this.idx(i, j + 1), d = this.idx(i + 1, j + 1);
+            index.push(a, c, b, b, c, d);
+          }
+          geo.setIndex(index);
+          geo.computeVertexNormals();
+          this.geo = geo;
+
+          const map = new THREE.CanvasTexture(this.texCanvas);
+          map.colorSpace = THREE.SRGBColorSpace;
+          map.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+          const weave = weaveTexture();
+          const mat = new THREE.MeshPhysicalMaterial({
+            map, alphaTest: 0.5, side: THREE.DoubleSide,
+            roughness: 0.82, metalness: 0,
+            sheen: 0.25, sheenRoughness: 0.7, sheenColor: new THREE.Color(0x8a8a8a),
+            bumpMap: weave, bumpScale: 0.6,
+          });
+          this.cloth = new THREE.Mesh(geo, mat);
+          this.cloth.castShadow = true;
+          this.cloth.receiveShadow = true;
+          this.cloth.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5 });
+          this.scene.add(this.cloth);
+
+          this.onRestore = () => { map.needsUpdate = true; weave.needsUpdate = true; };
+          this.renderer.domElement.addEventListener("webglcontextrestored", this.onRestore);
+          this.renderer.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault());
+        }
+
+        resetCloth() {
+          for (let j = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++) {
+            const k = this.idx(i, j), p = k * 3;
+            this.pos[p] = this.prev[p] = (i / COLS - 0.5) * CW;
+            this.pos[p + 1] = this.prev[p + 1] = TOP - (j / ROWS) * CH;
+            this.pos[p + 2] = this.prev[p + 2] = 0;
+            this.invMass[k] = j === 0 ? 0 : 1;
+          }
+          this.renderPrev?.set(this.pos);
+          this.grabbed = -1;
+          this.grabMass = null;
+          this.freeMove?.fill(0);
+          if (this.controls) this.controls.enabled = true;
+          this.renderer?.domElement.classList.remove("is-grabbing");
+          this.windTime = 0;
+          this.windLevel = 0;
+          this.acc = 0;
+        }
+
+        step(dt) {
+          const { pos, prev, invMass, consA, consB, stiff: stiffs, rest } = this;
+          const n = invMass.length;
+          if (dt !== this._dt) {
+            this._dt = dt;
+            const f60 = dt * 60;
+            this._f60 = f60;
+            this._damp = Math.pow(0.988, f60);
+            this._windK = 1 - Math.exp(-dt * 1.5);
+            this._memory = 1 - Math.pow(1 - 0.004, f60);
+          }
+          const f60 = this._f60;
+          const damping = this._damp;
+          const g = -9.8 * dt * dt;
+          // Distance cap is a speed. A longer substep may travel proportionally
+          // further; at 1/120 the value matches the previous per-step cap.
+          const scale = dt * 120;
+          const maxMove = this.thickness * 0.6 * scale;
+          const normals = this.geo.attributes.normal.array;
+
+          const target = this.wind ? this.windStrength * windCycle(this.windTime) : 0;
+          this.windLevel += (target - this.windLevel) * this._windK;
+          if (this.wind) this.windTime += dt;
+          const windS = this.windLevel > 0.002 ? this.windLevel * WIND_MAX : 0;
+
+          for (let k = 0; k < n; k++) {
+            if (!invMass[k]) continue;
+            const p = k * 3;
+            let ax = 0, ay = 0, az = 0;
+            if (windS) {
+              const wave = Math.sin(this.time * 5.5 - pos[p] * 4 + pos[p + 1] * 2.5);
+              ax = windS * (0.85 + 0.15 * wave);
+              az = windS * 0.22 * wave;
+              ax += windS * 0.3 * normals[p] * normals[p];
+            }
+            let vx = (pos[p] - prev[p]) * damping, vy = (pos[p + 1] - prev[p + 1]) * damping, vz = (pos[p + 2] - prev[p + 2]) * damping;
+            vx += ax * dt * dt; vy += ay * dt * dt + g; vz += az * dt * dt;
+            const sp = Math.sqrt(vx * vx + vy * vy + vz * vz);
+            // The grab neighbourhood stays uncapped at the 1/120 step, as before.
+            // A longer substep scales that allowance and keeps a finite multiple
+            // so a particle cannot tunnel through the cloth.
+            if (sp > maxMove && !(this.freeMove[k] && scale === 1)) {
+              const limit = this.freeMove[k] ? maxMove * 6 : maxMove;
+              if (sp > limit) { const s = limit / sp; vx *= s; vy *= s; vz *= s; }
+            }
+            prev[p] = pos[p]; prev[p + 1] = pos[p + 1]; prev[p + 2] = pos[p + 2];
+            pos[p] += vx; pos[p + 1] += vy; pos[p + 2] += vz;
+          }
+
+          if (this.grabbed >= 0) {
+            const t = this.rawTarget;
+            this.target.copy(t);
+            this.pinGrabbed(t);
+            for (let i = 0; i < this.grabSet.length; i++) {
+              const g = this.grabSet[i];
+              if (g.k === this.grabbed) continue;
+              const p = g.k * 3, w = f60 === 0.5 ? g.follow : 1 - Math.pow(1 - g.w, f60);
+              pos[p] += (t.x + g.ox - pos[p]) * w;
+              pos[p + 1] += (t.y + g.oy - pos[p + 1]) * w;
+              pos[p + 2] += (t.z + g.oz - pos[p + 2]) * w;
+            }
+          }
+
+          if (this.grabbed < 0) {
+            const memory = this._memory;
+            for (let j = 1; j <= ROWS; j++) {
+              const row = j * (COLS + 1);
+              let cx = 0;
+              for (let i = 0; i <= COLS; i++) cx += pos[(row + i) * 3];
+              cx /= COLS + 1;
+              for (let i = 0; i <= COLS; i++) {
+                const k = row + i, p = k * 3;
+                pos[p] += (cx + this.restX[k] - pos[p]) * memory;
+              }
+            }
+          }
+
+          let ITER = this.grabbed >= 0 ? 8 : 4;
+          // A longer drag substep needs more projections to settle the same way.
+          if (ITER === 8 && f60 !== 0.5) ITER = Math.max(8, Math.min(16, Math.round(8 * (f60 / 0.5))));
+          for (let it = 0; it < ITER; it++) {
+            for (let c = 0; c < rest.length; c++) {
+              const a = consA[c], b = consB[c], stiff = stiffs[c];
+              const wa = invMass[a], wb = invMass[b], w = wa + wb;
+              if (!w) continue;
+              const pa = a * 3, pb = b * 3;
+              const dx = pos[pb] - pos[pa], dy = pos[pb + 1] - pos[pa + 1], dz = pos[pb + 2] - pos[pa + 2];
+              const len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
+              const diff = ((len - rest[c]) / len) * stiff / w;
+              pos[pa] += dx * diff * wa; pos[pa + 1] += dy * diff * wa; pos[pa + 2] += dz * diff * wa;
+              pos[pb] -= dx * diff * wb; pos[pb + 1] -= dy * diff * wb; pos[pb + 2] -= dz * diff * wb;
+            }
+            if (it === 1 || it === ITER - 1) this.selfCollide();
+          }
+
+          for (let k = 0; k < n; k++) {
+            const z = k * 3 + 2;
+            if (pos[z] < WALL_Z + 0.03) pos[z] = WALL_Z + 0.03;
+          }
+          if (this.grabbed >= 0) this.pinGrabbed(this.rawTarget);
+        }
+
+        pinGrabbed(t) {
+          const p = this.grabbed * 3;
+          this.pos[p] = this.prev[p] = t.x;
+          this.pos[p + 1] = this.prev[p + 1] = t.y;
+          this.pos[p + 2] = this.prev[p + 2] = t.z;
+        }
+
+        limitReach(p) {
+          const g = this.grabbed, gi = g % (COLS + 1), gj = Math.floor(g / (COLS + 1));
+          const dx = CW / COLS, dy = CH / ROWS, give = 0.12;
+          const out = this._reach;
+          out.copy(p);
+          for (let pass = 0; pass < 3; pass++) {
+            for (let i = 0; i <= COLS; i++) {
+              const q = this.idx(i, 0) * 3;
+              const reach = Math.hypot((i - gi) * dx, gj * dy);
+              const vx = out.x - this.pos[q], vy = out.y - this.pos[q + 1], vz = out.z - this.pos[q + 2];
+              const d = Math.hypot(vx, vy, vz);
+              if (d <= reach) continue;
+              const allowed = reach + give * (1 - Math.exp(-(d - reach) / give));
+              const k = allowed / d;
+              out.set(this.pos[q] + vx * k, this.pos[q + 1] + vy * k, this.pos[q + 2] + vz * k);
+            }
+          }
+          return out;
+        }
+
+        selfCollide() {
+          const { pos, invMass, hashCount, hashStart, hashItems, gridI, gridJ, cellX, cellY, cellZ } = this;
+          const n = invMass.length, h = this.thickness, T = this.hashMask + 1;
+          hashCount.fill(0);
+          for (let k = 0; k < n; k++) {
+            const p = k * 3;
+            const x = Math.floor(pos[p] / h), y = Math.floor(pos[p + 1] / h), z = Math.floor(pos[p + 2] / h);
+            cellX[k] = x; cellY[k] = y; cellZ[k] = z;
+            hashCount[hashCell(x, y, z)]++;
+          }
+          let acc = 0;
+          for (let c = 0; c < T; c++) { acc += hashCount[c]; hashStart[c] = acc; }
+          for (let k = 0; k < n; k++) {
+            const c = hashCell(cellX[k], cellY[k], cellZ[k]);
+            hashItems[--hashStart[c]] = k;
+          }
+          const h2 = h * h;
+          for (let k = 0; k < n; k++) {
+            const p = k * 3;
+            const cx = cellX[k], cy = cellY[k], cz = cellZ[k];
+            for (let o = 0; o < 42; o += 3) {
+              const c = hashCell(cx + HALF[o], cy + HALF[o + 1], cz + HALF[o + 2]);
+              for (let s = hashStart[c], e = s + hashCount[c]; s < e; s++) {
+                const m = hashItems[s];
+                if (o === 0 && m <= k) continue;
+                if (Math.abs(gridI[m] - gridI[k]) <= 2 && Math.abs(gridJ[m] - gridJ[k]) <= 2) continue;
+                const q = m * 3;
+                const ex = pos[q] - pos[p], ey = pos[q + 1] - pos[p + 1], ez = pos[q + 2] - pos[p + 2];
+                const d2 = ex * ex + ey * ey + ez * ez;
+                if (d2 >= h2 || d2 === 0) continue;
+                const wa = invMass[k], wb = invMass[m], w = wa + wb;
+                if (!w) continue;
+                const d = Math.sqrt(d2), push = (h - d) / d / w;
+                pos[p] -= ex * push * wa; pos[p + 1] -= ey * push * wa; pos[p + 2] -= ez * push * wa;
+                pos[q] += ex * push * wb; pos[q + 1] += ey * push * wb; pos[q + 2] += ez * push * wb;
+              }
+            }
+          }
+        }
+
+        // Same face-weighted normals as BufferGeometry.computeVertexNormals, without
+        // the per-frame Vector3 allocations that routine constructs.
+        writeNormals() {
+          const pos = this.geo.attributes.position.array;
+          const nor = this.geo.attributes.normal.array;
+          const index = this.geo.index.array;
+          nor.fill(0);
+          for (let i = 0; i < index.length; i += 3) {
+            const ia = index[i] * 3, ib = index[i + 1] * 3, ic = index[i + 2] * 3;
+            const abx = pos[ia] - pos[ib], aby = pos[ia + 1] - pos[ib + 1], abz = pos[ia + 2] - pos[ib + 2];
+            const cbx = pos[ic] - pos[ib], cby = pos[ic + 1] - pos[ib + 1], cbz = pos[ic + 2] - pos[ib + 2];
+            const cx = cby * abz - cbz * aby;
+            const cy = cbz * abx - cbx * abz;
+            const cz = cbx * aby - cby * abx;
+            nor[ia] += cx; nor[ia + 1] += cy; nor[ia + 2] += cz;
+            nor[ib] += cx; nor[ib + 1] += cy; nor[ib + 2] += cz;
+            nor[ic] += cx; nor[ic + 1] += cy; nor[ic + 2] += cz;
+          }
+          for (let i = 0; i < nor.length; i += 3) {
+            const x = nor[i], y = nor[i + 1], z = nor[i + 2];
+            const inv = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+            nor[i] = x * inv; nor[i + 1] = y * inv; nor[i + 2] = z * inv;
+          }
+          this.geo.attributes.normal.needsUpdate = true;
+        }
+
+        bindInput() {
+          const dom = this.renderer.domElement;
+          const ray = new THREE.Raycaster();
+          const ndc = new THREE.Vector2();
+          const plane = new THREE.Plane();
+          this.target = new THREE.Vector3();
+          const toNdc = (clientX, clientY) => {
+            const r = this._rect || (this._rect = dom.getBoundingClientRect());
+            ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+            ray.setFromCamera(ndc, this.camera);
+          };
+          this.placeGrabXY = (clientX, clientY) => {
+            toNdc(clientX, clientY);
+            const p = this._hit;
+            if (!ray.ray.intersectPlane(plane, p)) return;
+            p.z = Math.max(p.z, WALL_Z + 0.05);
+            this.rawTarget.copy(this.limitReach(p));
+            this.target.copy(this.rawTarget);
+          };
+          const queuePointer = (e) => {
+            this._px = e.clientX;
+            this._py = e.clientY;
+            this._pointerDirty = true;
+          };
+          const opaqueAt = (uv) => {
+            const x = Math.min(this.texCanvas.width - 1, Math.max(0, Math.round(uv.x * this.texCanvas.width)));
+            const y = Math.min(this.texCanvas.height - 1, Math.max(0, Math.round((1 - uv.y) * this.texCanvas.height)));
+            return this.alpha[(y * this.texCanvas.width + x) * 4 + 3] > 127;
+          };
+
+          this.onDown = (e) => {
+            if (e.button !== 0) return;
+            this._rect = dom.getBoundingClientRect();
+            this.geo.computeBoundingSphere();
+            toNdc(e.clientX, e.clientY);
+            const hit = ray.intersectObject(this.cloth, false).find((h) => opaqueAt(h.uv));
+            if (!hit) return;
+            const { a, b, c } = hit.face;
+            let best = a, bestD = Infinity;
+            for (const k of [a, b, c]) {
+              const d = hit.point.distanceToSquared(this._tmp.set(this.pos[k * 3], this.pos[k * 3 + 1], this.pos[k * 3 + 2]));
+              if (d < bestD && this.invMass[k]) { bestD = d; best = k; }
+            }
+            if (!this.invMass[best]) return;
+            this.grabbed = best;
+            this.grabMass = 1;
+            this.invMass[best] = 0;
+            const R = 4, gi = best % (COLS + 1), gj = Math.floor(best / (COLS + 1));
+            const bp = best * 3;
+            this.grabSet = [];
+            this.freeMove.fill(0);
+            const RF = R + 2;
+            for (let j = Math.max(1, gj - RF); j <= Math.min(ROWS, gj + RF); j++) {
+              for (let i = Math.max(0, gi - RF); i <= Math.min(COLS, gi + RF); i++) {
+                if (Math.hypot(i - gi, j - gj) <= RF) this.freeMove[this.idx(i, j)] = 1;
+              }
+            }
+            for (let j = Math.max(1, gj - R); j <= Math.min(ROWS, gj + R); j++) {
+              for (let i = Math.max(0, gi - R); i <= Math.min(COLS, gi + R); i++) {
+                const d = Math.hypot(i - gi, j - gj) / R;
+                if (d > 1) continue;
+                const k = this.idx(i, j), q = k * 3;
+                const fall = (1 - d * d) ** 2;
+                const w = 0.9 * fall;
+                this.grabSet.push({
+                  k, w, follow: 1 - Math.pow(1 - w, 0.5),
+                  ox: this.pos[q] - this.pos[bp], oy: this.pos[q + 1] - this.pos[bp + 1], oz: this.pos[q + 2] - this.pos[bp + 2],
+                });
+              }
+            }
+            this.target.set(this.pos[bp], this.pos[bp + 1], this.pos[bp + 2]);
+            this.rawTarget = this.target.clone();
+            plane.setFromNormalAndCoplanarPoint(this.camera.getWorldDirection(this._planeN).negate(), hit.point);
+            this.controls.enabled = false;
+            dom.setPointerCapture(e.pointerId);
+            dom.classList.add("is-grabbing");
+            e.stopImmediatePropagation();
+          };
+          this.onMove = (e) => {
+            if (this.grabbed < 0) {
+              if (e.pointerType !== "mouse") return;
+              this._rect = dom.getBoundingClientRect();
+              this.geo.computeBoundingSphere();
+              toNdc(e.clientX, e.clientY);
+              const over = ray.intersectObject(this.cloth, false).some((h) => opaqueAt(h.uv));
+              dom.classList.toggle("is-grab", over);
+              return;
+            }
+            const samples = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : null;
+            queuePointer(samples && samples.length ? samples[samples.length - 1] : e);
+          };
+          this.onRaw = (e) => {
+            if (this.grabbed < 0) return;
+            queuePointer(e);
+          };
+          this.onUp = () => {
+            if (this.grabbed < 0) return;
+            this.invMass[this.grabbed] = this.grabMass ?? 1;
+            this.grabMass = null;
+            this.grabbed = -1;
+            this.freeMove.fill(0);
+            this.controls.enabled = true;
+            dom.classList.remove("is-grabbing");
+          };
+          dom.addEventListener("pointerdown", this.onDown, { capture: true });
+          dom.addEventListener("pointermove", this.onMove, { passive: true });
+          dom.addEventListener("pointerrawupdate", this.onRaw, { passive: true });
+          this.blockTouch = (e) => e.preventDefault();
+          this.stage.addEventListener("touchmove", this.blockTouch, { passive: false });
+          dom.addEventListener("lostpointercapture", this.onUp);
+          addEventListener("pointerup", this.onUp, true);
+          addEventListener("pointercancel", this.onUp, true);
+          addEventListener("blur", this.onUp);
+        }
+
+        // Cover this frame's real time while dragging. A short frame keeps the
+        // 1/120 step. A long one, such as a 30–50ms GPU frame on a slow phone,
+        // uses fewer longer steps so the CPU finishes inside the frame instead
+        // of scheduling more work than the frame has. The held vertex walks
+        // the pointer across those steps. h stays at or under 1/20.
+        advanceDrag(frameDtRaw) {
+          const H0 = 1 / 120, HMAX = 1 / 20;
+          const frameDt = Math.min(Math.max(0, frameDtRaw), 0.25);
+          const gp = this.grabbed * 3;
+          const from = this._from, goal = this._goal;
+          from.set(this.pos[gp], this.pos[gp + 1], this.pos[gp + 2]);
+          goal.copy(this.rawTarget);
+          if (!(frameDt > 1e-4)) {
+            this.pinGrabbed(goal);
+            return;
+          }
+          const minSteps = Math.max(1, Math.ceil(frameDt / HMAX - 1e-9));
+          const timeSteps = Math.max(minSteps, Math.round(frameDt / H0));
+          const travel = Math.hypot(goal.x - from.x, goal.y - from.y, goal.z - from.z);
+          const fine = Math.ceil(travel / (this.thickness * 0.85));
+          const lastH = this._stepH || H0;
+          const lastCost = this._stepCost || 0;
+          const iterFor = (hh) => (hh * 120 <= 1 + 1e-6) ? 8 : Math.min(16, Math.max(8, Math.round(8 * (hh * 60) / 0.5)));
+          const estimate = (hh, n) => {
+            if (!(lastCost > 0)) return 0;
+            const per = lastCost * (iterFor(hh) / iterFor(lastH)) * (0.9 + 0.1 * (hh / lastH));
+            return per * n;
+          };
+          const budget = frameDt * 1000;
+          let steps = timeSteps;
+          let h = H0;
+          if (lastCost > 0 && estimate(H0, timeSteps) > budget) {
+            // The 1/120 grid does not fit. One step of at most 1/20 covers a
+            // 30–50ms frame, so the CPU finishes inside it and a slow frame
+            // can shrink back to the GPU time. A longer stall takes as many
+            // of those steps as the frame needs, and the hand walks them.
+            steps = minSteps;
+            h = Math.min(HMAX, frameDt / steps);
+          } else if (lastCost > 0 && fine > timeSteps) {
+            const n = Math.min(fine, 12);
+            const hh = Math.min(HMAX, frameDt / n);
+            if (estimate(hh, n) <= budget) { steps = n; h = hh; }
+          }
+          const physStart = performance.now();
+          for (let i = 1; i <= steps; i++) {
+            const u = i / steps;
+            this.rawTarget.set(
+              from.x + (goal.x - from.x) * u,
+              from.y + (goal.y - from.y) * u,
+              from.z + (goal.z - from.z) * u
+            );
+            if (i === steps) this.renderPrev.set(this.pos);
+            this.time += h;
+            this.step(h);
+          }
+          this.rawTarget.copy(goal);
+          this.target.copy(goal);
+          this.pinGrabbed(goal);
+          this._stepH = h;
+          this._stepCost = (performance.now() - physStart) / steps;
+          this.acc = 0;
+        }
+
+        loop(now) {
+          const dragging = this.grabbed >= 0;
+          if (this._pointerDirty && dragging) {
+            this._pointerDirty = false;
+            this.placeGrabXY(this._px, this._py);
+          }
+          const frameDt = Math.max(0, (now - this.last) / 1000);
+          this.last = now;
+          let alpha;
+          if (dragging) {
+            this.advanceDrag(frameDt);
+            alpha = 1;
+          } else {
+            // Same integrator as before the drag work. A free cloth, including
+            // the fall after a release, keeps real time up to 50ms per frame.
+            // The 9ms budget stays off this path: on a slow phone it kept a
+            // single 1/120 step and the cloth fell in slow motion.
+            const h = 1 / 120;
+            const hardCap = 8;
+            const dt = Math.min(frameDt, 0.05);
+            this.acc = (this.acc || 0) + dt;
+            const stepsWanted = Math.min(hardCap, (this.acc / h) | 0);
+            const physStart = performance.now();
+            for (let s = 1; s < stepsWanted; s++) {
+              this.time += h;
+              this.step(h);
+              this.acc -= h;
+            }
+            if (stepsWanted >= 1) {
+              this.renderPrev.set(this.pos);
+              this.time += h;
+              this.step(h);
+              this.acc -= h;
+            }
+            if (stepsWanted > 0) {
+              this._stepCost = (performance.now() - physStart) / stepsWanted;
+              this._stepH = h;
+            }
+            if (stepsWanted === hardCap) this.acc = 0;
+            alpha = Math.min(1, this.acc / h);
+          }
+          const attr = this.geo.attributes.position, out = attr.array, a = this.renderPrev, b = this.pos;
+          for (let i = 0; i < out.length; i++) out[i] = a[i] + (b[i] - a[i]) * alpha;
+          attr.needsUpdate = true;
+          this.writeNormals();
+          this.controls.update();
+          this.renderer.render(this.scene, this.camera);
+          this.raf = requestAnimationFrame(this.loop);
+        }
+
+        close() {
+          cancelAnimationFrame(this.raf);
+          this.renderer?.domElement.removeEventListener("pointerrawupdate", this.onRaw);
+          removeEventListener("keydown", this.onKey);
+          removeEventListener("pointerup", this.onUp, true);
+          removeEventListener("pointercancel", this.onUp, true);
+          removeEventListener("blur", this.onUp);
+          this.stage.removeEventListener("touchmove", this.blockTouch);
+          this.ro?.disconnect();
+          this.controls?.dispose();
+          this.scene?.traverse((o) => {
+            o.geometry?.dispose();
+            const m = o.material;
+            if (m) [].concat(m).forEach((mm) => { Object.values(mm).forEach((v) => v?.isTexture && v.dispose()); mm.dispose(); });
+          });
+          this.renderer?.dispose();
+          this.root.remove();
+          document.body.classList.remove("pv-open");
+          setTimeout(() => this.returnFocus?.focus?.(), 0);
+          preview = window.__bannerPreview = null;
+          window.mejiSetView?.(null);
+        }
+      }
+    </script>
+  </body>
+</html>

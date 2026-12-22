@@ -1,0 +1,13 @@
+{
+  "name": "billow",
+  "version": "1.0.0",
+  "description": "Billow is a 2D and 3D banner builder for composing ribbon banners and previewing them as cloth.",
+  "main": "watch.js",
+  "scripts": {
+    "dev": "node watch.js",
+    "watch": "node watch.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
